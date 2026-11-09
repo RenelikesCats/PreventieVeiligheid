@@ -32,7 +32,7 @@ public class SecurityConfig {
                         .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                         .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/", "/index.html", "/error", "/api/auth/csrf", "/api/auth/login").permitAll()
+                        .requestMatchers("/", "/index.html", "/app.js", "/error", "/api/auth/csrf", "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/registraties/douches").hasAuthority("BEHEERDER")
                         .requestMatchers(HttpMethod.POST, "/api/registraties/douches").hasAuthority("MEDEWERKER")
                         .requestMatchers(HttpMethod.PUT, "/api/registraties/douches/**").hasAuthority("BEHEERDER")
