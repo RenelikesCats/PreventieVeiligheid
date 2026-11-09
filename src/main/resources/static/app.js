@@ -196,12 +196,12 @@ async function laadRegistraties() {
             const tr = document.createElement('tr');
 
             tr.innerHTML = `
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${datum}</td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm font-bold ${reg.temperatuurHeen < 60 ? 'text-orange-500' : 'text-green-600'}">${reg.temperatuurHeen}</td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm font-bold ${reg.temperatuurTerug < 55 ? 'text-red-500' : 'text-green-600'}">${reg.temperatuurTerug}</td>
-                    <td class="px-6 py-4 text-sm text-gray-700"></td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        <button type="button" class="bewerkKnop text-blue-600 hover:text-blue-900">Bewerken</button>
+                    <td data-label="Datum &amp; tijd" class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${datum}</td>
+                    <td data-label="HEEN (°C)" class="px-6 py-4 whitespace-nowrap text-sm font-bold ${reg.temperatuurHeen < 60 ? 'text-orange-500' : 'text-green-600'}">${reg.temperatuurHeen}</td>
+                    <td data-label="TERUG (°C)" class="px-6 py-4 whitespace-nowrap text-sm font-bold ${reg.temperatuurTerug < 55 ? 'text-red-500' : 'text-green-600'}">${reg.temperatuurTerug}</td>
+                    <td data-label="Geregistreerd door / historiek" class="px-6 py-4 text-sm text-gray-700"></td>
+                    <td data-label="Acties" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <button type="button" class="bewerkKnop min-h-[44px] text-blue-600 hover:text-blue-900 underline">Bewerken</button>
                     </td>
                 `;
             const wijzigingCel = tr.children[3];
@@ -211,7 +211,7 @@ async function laadRegistraties() {
             if (reg.wijzigingen.length > 0) {
                 const knop = document.createElement('button');
                 knop.type = 'button';
-                knop.className = 'block mt-1 text-blue-600 hover:text-blue-900 underline';
+                knop.className = 'block min-h-[44px] text-blue-600 hover:text-blue-900 underline';
                 knop.textContent = 'Bewerkt (zie historiek)';
                 knop.addEventListener('click', () => toonHistoriek(reg));
                 wijzigingCel.appendChild(knop);
@@ -233,7 +233,7 @@ function toonHistoriek(registratie) {
     lijst.replaceChildren();
     registratie.wijzigingen.forEach(wijziging => {
         const regel = document.createElement('li');
-        regel.className = 'border-l-4 border-blue-500 pl-3';
+        regel.className = 'border-l-4 border-blue-500 pl-3 break-words';
         const titel = document.createElement('p');
         titel.className = 'font-semibold';
         titel.textContent = `${wijziging.aangepastDoor} - ${new Date(wijziging.aangepastOp).toLocaleString('nl-BE')}`;
