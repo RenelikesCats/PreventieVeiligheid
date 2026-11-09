@@ -24,17 +24,22 @@
     <!-- LOGIN SCHERM -->
     <div id="loginScherm" class="bg-white p-8 rounded-lg shadow-md max-w-md mx-auto mt-10">
         <h2 class="text-2xl font-bold mb-6 text-center">Inloggen</h2>
-        <p class="mb-4 text-sm text-gray-600">
-            Dit is momenteel alleen een rolkeuze; er wordt niet gecontroleerd wie je bent.
-        </p>
-        <div class="space-y-4">
-            <button onclick="logIn('MEDEWERKER')" class="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded font-bold">
-                Inloggen als Medewerker
+        <form id="loginForm" onsubmit="logIn(event)" class="space-y-4">
+            <div>
+                <label for="gebruikersnaam" class="block text-sm font-bold text-gray-700">Gebruikersnaam</label>
+                <input type="text" id="gebruikersnaam" autocomplete="username" required
+                       class="mt-1 block w-full p-2 border border-gray-300 rounded">
+            </div>
+            <div>
+                <label for="wachtwoord" class="block text-sm font-bold text-gray-700">Wachtwoord</label>
+                <input type="password" id="wachtwoord" autocomplete="current-password" required
+                       class="mt-1 block w-full p-2 border border-gray-300 rounded">
+            </div>
+            <button type="submit" class="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded font-bold">
+                Inloggen
             </button>
-            <button onclick="logIn('BEHEERDER')" class="w-full bg-gray-700 hover:bg-gray-800 text-white py-2 px-4 rounded font-bold">
-                Inloggen als Beheerder
-            </button>
-        </div>
+        </form>
+        <div id="loginBericht" class="mt-4 hidden p-3 rounded" role="alert"></div>
     </div>
 
     <!-- MEDEWERKER DASHBOARD (Formulier) -->
@@ -95,34 +100,82 @@
 
 <script>
     const API_URL = '/api/registraties/douches';
-    const medewerkerId = 1;
-    let huidigeRol = null;
+    let huidigeGebruiker = null;
 
-    // --- NAVIGATIE & LOGIN LOGICA ---
-    function logIn(rol) {
-        huidigeRol = rol;
+    function toonDashboard(gebruiker) {
+        huidigeGebruiker = gebruiker;
         document.getElementById('loginScherm').classList.add('hidden');
         document.getElementById('userInfo').classList.remove('hidden');
-        document.getElementById('rolWeergave').innerText = 'Rol: ' + rol;
+        document.getElementById('rolWeergave').innerText = `${gebruiker.naam} (${gebruiker.role})`;
 
-        if (rol === 'MEDEWERKER') {
+        if (gebruiker.role === 'MEDEWERKER') {
             document.getElementById('medewerkerScherm').classList.remove('hidden');
-        } else if (rol === 'BEHEERDER') {
+        } else if (gebruiker.role === 'BEHEERDER') {
             document.getElementById('beheerderScherm').classList.remove('hidden');
             laadRegistraties();
         }
     }
 
-    function logUit() {
-        huidigeRol = null;
+    function toonLogin() {
+        huidigeGebruiker = null;
         document.getElementById('loginScherm').classList.remove('hidden');
         document.getElementById('userInfo').classList.add('hidden');
         document.getElementById('medewerkerScherm').classList.add('hidden');
         document.getElementById('beheerderScherm').classList.add('hidden');
+    }
 
-        // Reset berichten
-        document.getElementById('formBericht').classList.add('hidden');
-        document.getElementById('registratieForm').reset();
+    async function haalCsrfToken() {
+        const response = await fetch('/api/auth/csrf');
+        if (!response.ok) {
+            throw new Error(`Beveiligingstoken ophalen mislukt (HTTP ${response.status}).`);
+        }
+        return response.json();
+    }
+
+    async function logIn(event) {
+        event.preventDefault();
+        const bericht = document.getElementById('loginBericht');
+        bericht.classList.add('hidden');
+
+        try {
+            const csrf = await haalCsrfToken();
+            const response = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    [csrf.headerName]: csrf.token
+                },
+                body: JSON.stringify({
+                    username: document.getElementById('gebruikersnaam').value,
+                    password: document.getElementById('wachtwoord').value
+                })
+            });
+            const result = await response.json();
+            if (!response.ok) {
+                throw new Error(result.message || `Inloggen mislukt (HTTP ${response.status}).`);
+            }
+            document.getElementById('loginForm').reset();
+            toonDashboard(result);
+        } catch (error) {
+            bericht.innerText = error.message || 'Inloggen is niet gelukt.';
+            bericht.className = 'mt-4 p-3 rounded bg-red-100 text-red-700 block';
+        }
+    }
+
+    async function logUit() {
+        try {
+            const csrf = await haalCsrfToken();
+            const response = await fetch('/api/auth/logout', {
+                method: 'POST',
+                headers: { [csrf.headerName]: csrf.token }
+            });
+            if (!response.ok) {
+                throw new Error(`Uitloggen mislukt (HTTP ${response.status}).`);
+            }
+            toonLogin();
+        } catch (error) {
+            console.error(error);
+        }
     }
 
     // --- MEDEWERKER LOGICA ---
@@ -134,17 +187,18 @@
 
         const payload = {
             temperatuurHeen: heen,
-            temperatuurTerug: terug,
-            ingevuldDoor: { id: medewerkerId }
+            temperatuurTerug: terug
         };
 
         try {
-            const headers = new Headers();
-            headers.append("Content-Type", "application/json");
+            const csrf = await haalCsrfToken();
 
             const response = await fetch(API_URL, {
                 method: 'POST',
-                headers: headers,
+                headers: {
+                    'Content-Type': 'application/json',
+                    [csrf.headerName]: csrf.token
+                },
                 body: JSON.stringify(payload)
             });
 
@@ -203,6 +257,19 @@
     function bewerkRegistratie(id) {
         alert("Hier kan functionaliteit toegevoegd worden om record " + id + " te bewerken (PUT request naar de backend).");
     }
+
+    async function herstelSessie() {
+        try {
+            const response = await fetch('/api/auth/me');
+            if (response.ok) {
+                toonDashboard(await response.json());
+            }
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    herstelSessie();
 </script>
 </body>
 </html>

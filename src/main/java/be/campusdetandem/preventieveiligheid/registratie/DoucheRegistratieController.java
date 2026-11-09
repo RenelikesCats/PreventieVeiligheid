@@ -1,12 +1,12 @@
 package be.campusdetandem.preventieveiligheid.registratie;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
-@CrossOrigin(origins = "*")
 @RequestMapping("/api/registraties/douches")
 public class DoucheRegistratieController {
 
@@ -21,14 +21,12 @@ public class DoucheRegistratieController {
     }
 
     @PostMapping
-    public DoucheRegistratie create(@RequestBody DoucheRegistratie registratie) {
-        return service.saveNieuweRegistratie(registratie);
+    public DoucheRegistratie create(@RequestBody DoucheRegistratie registratie, Authentication authentication) {
+        return service.saveNieuweRegistratie(registratie, authentication.getName());
     }
 
     @PutMapping("/{id}")
-    public DoucheRegistratie update(@PathVariable Long id, @RequestBody DoucheRegistratie nieuweData, @RequestParam Long beheerderId) {
-        // In een echte applicatie haal je de beheerder uit de SecurityContext (JWT)
-        User beheerder = new User(beheerderId);
-        return service.updateRegistratie(id, nieuweData, beheerder);
+    public DoucheRegistratie update(@PathVariable Long id, @RequestBody DoucheRegistratie nieuweData, Authentication authentication) {
+        return service.updateRegistratie(id, nieuweData, authentication.getName());
     }
 }

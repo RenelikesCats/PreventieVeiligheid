@@ -15,18 +15,27 @@ public class DoucheRegistratieService {
     private DoucheRegistratieRepository registratieRepository;
     @Autowired
     private AuditLogRepository auditLogRepository;
+    @Autowired
+    private UserRepository userRepository;
 
-    public DoucheRegistratie saveNieuweRegistratie(DoucheRegistratie registratie) {
+    public DoucheRegistratie saveNieuweRegistratie(DoucheRegistratie registratie, String medewerkerNaam) {
+        if (registratie.getTemperatuurHeen() == null || registratie.getTemperatuurTerug() == null) {
+            throw new IllegalArgumentException("Beide temperaturen zijn verplicht.");
+        }
+        User medewerker = userRepository.findByNaamIgnoreCase(medewerkerNaam)
+                .orElseThrow(() -> new IllegalStateException("De ingelogde medewerker bestaat niet meer."));
+        registratie.setIngevuldDoor(medewerker);
         registratie.setDatum(LocalDateTime.now());
-        // Alarmering bij afwijkingen kan hier geïmplementeerd worden
         if (registratie.getTemperatuurTerug().compareTo(new BigDecimal("55.0")) < 0) {
             triggerAlarm("Temperatuur TERUG is onder de 55°C!");
         }
         return registratieRepository.save(registratie);
     }
 
-    public DoucheRegistratie updateRegistratie(Long id, DoucheRegistratie nieuweData, User beheerder) {
+    public DoucheRegistratie updateRegistratie(Long id, DoucheRegistratie nieuweData, String beheerderNaam) {
         DoucheRegistratie bestaand = registratieRepository.findById(id).orElseThrow();
+        User beheerder = userRepository.findByNaamIgnoreCase(beheerderNaam)
+                .orElseThrow(() -> new IllegalStateException("De ingelogde beheerder bestaat niet meer."));
 
         String logDetails = String.format("Aangepast van HEEN:%s TERUG:%s naar HEEN:%s TERUG:%s",
                 bestaand.getTemperatuurHeen(), bestaand.getTemperatuurTerug(),
