@@ -19,6 +19,7 @@ import org.springframework.security.web.context.HttpSessionSecurityContextReposi
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.authentication.session.ChangeSessionIdAuthenticationStrategy;
 import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
+import org.springframework.security.web.context.SecurityContextHolderFilter;
 
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -26,17 +27,18 @@ import jakarta.servlet.http.HttpServletResponse;
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http, UserRepository userRepository) throws Exception {
         return http
                 .csrf(csrf -> csrf
                         .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                         .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/", "/index.html", "/dashboard.html", "/douches.html",
-                                "/app.js", "/error", "/api/auth/csrf", "/api/auth/login").permitAll()
+                        .requestMatchers("/", "/index.html", "/dashboard.html", "/douches.html", "/accounts.html",
+                                "/app.js", "/accounts.js", "/error", "/api/auth/csrf", "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/registraties/douches").hasAuthority("BEHEERDER")
                         .requestMatchers(HttpMethod.POST, "/api/registraties/douches").hasAuthority("MEDEWERKER")
                         .requestMatchers(HttpMethod.PUT, "/api/registraties/douches/**").hasAuthority("BEHEERDER")
+                        .requestMatchers("/api/users", "/api/users/**").hasAuthority("BEHEERDER")
                         .requestMatchers("/api/auth/me", "/api/auth/logout").authenticated()
                         .anyRequest().authenticated())
                 .formLogin(form -> form.disable())
@@ -49,6 +51,7 @@ public class SecurityConfig {
                         .logoutSuccessHandler((request, response, authentication) ->
                                 response.setStatus(HttpServletResponse.SC_NO_CONTENT)))
                 .securityContext(context -> context.securityContextRepository(securityContextRepository()))
+                .addFilterAfter(new AccountSessionFilter(userRepository), SecurityContextHolderFilter.class)
                 .build();
     }
 
@@ -56,7 +59,7 @@ public class SecurityConfig {
     UserDetailsService userDetailsService(UserRepository userRepository) {
         return username -> {
             User user = userRepository.findByNaamIgnoreCase(username)
-                    .filter(account -> account.getPasswordHash() != null && !account.getPasswordHash().isBlank())
+                    .filter(account -> account.getPasswordHash() != null && !account.getPasswordHash().isBlank() && !account.isDeleted())
                     .orElseThrow(() -> new UsernameNotFoundException("Onbekende gebruikersnaam of wachtwoord."));
             return org.springframework.security.core.userdetails.User
                     .withUsername(user.getNaam())

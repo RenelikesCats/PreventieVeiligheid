@@ -25,6 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.util.Objects;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -59,14 +60,24 @@ public class AuthController {
         }
 
         try {
+            User beforeLogin = userRepository.findByNaamIgnoreCase(request.username().trim()).orElse(null);
+            String originalHash = beforeLogin == null ? null : beforeLogin.getPasswordHash();
             Authentication authentication = authenticationManager.authenticate(
                     UsernamePasswordAuthenticationToken.unauthenticated(
                             request.username().trim(), request.password()));
+            User account = userRepository.findByNaamIgnoreCase(authentication.getName()).orElseThrow(
+                    () -> new BadCredentialsException("Account niet meer beschikbaar."));
+            if (account.isDeleted() || !Objects.equals(originalHash, account.getPasswordHash())
+                    || authentication.getAuthorities().stream()
+                    .noneMatch(authority -> authority.getAuthority().equals(account.getRole().name()))) {
+                throw new BadCredentialsException("Account is gewijzigd.");
+            }
             sessionAuthenticationStrategy.onAuthentication(authentication, httpRequest, httpResponse);
             SecurityContext context = SecurityContextHolder.createEmptyContext();
             context.setAuthentication(authentication);
             SecurityContextHolder.setContext(context);
             securityContextRepository.saveContext(context, httpRequest, httpResponse);
+            httpRequest.getSession().setAttribute(AccountSessionFilter.PASSWORD_HASH_ATTRIBUTE, account.getPasswordHash());
             return ResponseEntity.ok(userResponse(authentication.getName()));
         } catch (BadCredentialsException exception) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)

@@ -7,6 +7,16 @@ function toonDashboard(gebruiker) {
     document.getElementById('rolWeergave').innerText = `${gebruiker.naam} (${gebruiker.role})`;
     if (pagina === 'dashboard') {
         document.getElementById('overzichtScherm').classList.remove('hidden');
+        if (gebruiker.role === 'BEHEERDER') {
+            document.getElementById('accountBeheerLink').classList.remove('hidden');
+        }
+    } else if (pagina === 'accounts') {
+        if (gebruiker.role === 'BEHEERDER') {
+            document.getElementById('accountScherm').classList.remove('hidden');
+            initialiseerAccountbeheer(gebruiker);
+        } else {
+            window.location.replace('/dashboard.html');
+        }
     } else if (pagina === 'douches') {
         if (gebruiker.role === 'MEDEWERKER') {
             document.getElementById('medewerkerScherm').classList.remove('hidden');

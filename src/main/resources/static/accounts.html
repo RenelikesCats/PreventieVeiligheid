@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preventie en veiligheidsplatform - Gebruikersaccounts</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body data-pagina="accounts" class="bg-gray-100 min-h-screen">
+<nav class="bg-blue-600 text-white p-4 shadow-md">
+    <div class="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-3">
+        <h1 class="text-lg sm:text-xl font-bold">Preventie en veiligheidsplatform</h1>
+        <div id="userInfo" class="hidden w-full sm:w-auto break-words">
+            <span id="rolWeergave" class="inline-block max-w-full mr-2 font-semibold break-all"></span>
+            <button id="uitloggenKnop" type="button" class="min-h-[44px] bg-red-500 hover:bg-red-600 px-3 py-2 rounded">Uitloggen</button>
+        </div>
+    </div>
+</nav>
+<main class="max-w-6xl mx-auto p-4 mt-6">
+    <div id="sessieBericht" class="hidden mb-4 p-3 rounded bg-red-100 text-red-700" role="alert"></div>
+    <div id="accountScherm" class="hidden">
+        <a href="/dashboard.html" class="inline-flex items-center min-h-[44px] mb-4 text-blue-700 hover:underline">Terug naar registraties</a>
+        <h2 class="text-2xl font-bold mb-4">Gebruikersaccounts beheren</h2>
+        <p class="mb-4 text-gray-700">Nieuwe accounts zijn medewerkers. Verwijderde medewerkers kunnen niet meer inloggen; hun registraties en historiek blijven bewaard. Hun gebruikersnaam blijft gereserveerd.</p>
+        <div id="accountBericht" class="hidden mb-4 p-3 rounded" role="alert"></div>
+        <ul id="accountLijst" class="grid gap-3 sm:grid-cols-2" aria-label="Gebruikersaccounts"></ul>
+        <div class="mt-6 bg-white p-4 sm:p-6 rounded-lg shadow-md max-w-xl">
+            <h3 id="accountFormTitel" class="text-xl font-bold mb-4">Medewerker aanmaken</h3>
+            <form id="accountForm" class="space-y-4">
+                <div>
+                    <label for="accountNaam" class="block text-sm font-bold text-gray-700">Gebruikersnaam</label>
+                    <input id="accountNaam" type="text" maxlength="255" required autocomplete="off" class="mt-1 block w-full min-h-[44px] p-2 text-base border border-gray-300 rounded">
+                </div>
+                <div>
+                    <label for="accountWachtwoord" class="block text-sm font-bold text-gray-700">Wachtwoord</label>
+                    <input id="accountWachtwoord" type="password" minlength="8" autocomplete="new-password" class="mt-1 block w-full min-h-[44px] p-2 text-base border border-gray-300 rounded">
+                    <p class="mt-1 text-sm text-gray-600">Minstens 8 tekens en maximaal 72 UTF-8 bytes. Laat leeg om het wachtwoord te behouden; bij wijziging van de gebruikersnaam is een nieuw wachtwoord verplicht.</p>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button id="accountOpslaan" type="submit" class="min-h-[44px] bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded">Account aanmaken</button>
+                    <button id="accountAnnuleren" type="button" class="hidden min-h-[44px] bg-gray-200 hover:bg-gray-300 py-2 px-4 rounded">Annuleren</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+<script src="/accounts.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -6,6 +6,7 @@ import jakarta.persistence.*;
 @Entity
 @Table(name = "users")
 public class User {
+    public static final String DELETED_PASSWORD_HASH = "!verwijderd";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -39,4 +40,7 @@ public class User {
 
     public String getPasswordHash() { return passwordHash; }
     public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
+
+    @JsonIgnore
+    public boolean isDeleted() { return DELETED_PASSWORD_HASH.equals(passwordHash); }
 }

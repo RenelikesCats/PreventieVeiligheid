@@ -39,6 +39,8 @@ public class BootstrapAccounts implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
+        boolean existingAccounts = userRepository.findAll().stream()
+                .anyMatch(user -> user.getPasswordHash() != null && !user.getPasswordHash().isBlank());
         for (AccountSetup setup : accounts) {
             User account = userRepository.findByNaamIgnoreCase(setup.username()).orElse(null);
             if (setup.password().isBlank()) {
@@ -52,6 +54,9 @@ public class BootstrapAccounts implements ApplicationRunner {
                         + "' moet minstens 8 tekens lang zijn.");
             }
 
+            if (account == null && existingAccounts) {
+                continue;
+            }
             if (account == null) {
                 account = userRepository.findAll().stream()
                             .filter(user -> user.getRole() == setup.role()
