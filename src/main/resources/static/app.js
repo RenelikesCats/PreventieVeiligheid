@@ -112,6 +112,68 @@ async function verstuurRegistratie(e) {
 }
 
 // --- BEHEERDER LOGICA ---
+function csvVeld(waarde) {
+    let tekst = typeof waarde === 'number' ? String(waarde).replace('.', ',') : String(waarde ?? '');
+    if (typeof waarde === 'string' && (/^[\s]*[=+\-@]/.test(tekst) || /^[\t\r\n]/.test(tekst))) {
+        tekst = "'" + tekst;
+    }
+    return `"${tekst.replace(/"/g, '""')}"`;
+}
+
+function maakRegistratiesCsv(registraties) {
+    const rijen = [[
+        'Registratie ID', 'Datum en tijd', 'Temperatuur HEEN (°C)', 'Temperatuur TERUG (°C)',
+        'Medewerker ID', 'Geregistreerd door', 'Gewijzigd door', 'Gewijzigd op', 'Wijziging'
+    ]];
+    for (const registratie of registraties) {
+        const wijzigingen = registratie.wijzigingen.length ? registratie.wijzigingen : [null];
+        for (const wijziging of wijzigingen) {
+            rijen.push([
+                registratie.id, registratie.datum.replace('T', ' '),
+                registratie.temperatuurHeen, registratie.temperatuurTerug,
+                registratie.ingevuldDoor?.id, registratie.ingevuldDoor?.naam,
+                wijziging?.aangepastDoor, wijziging?.aangepastOp.replace('T', ' '), wijziging?.details
+            ]);
+        }
+    }
+    return '\uFEFF' + rijen.map(rij => rij.map(csvVeld).join(';')).join('\r\n') + '\r\n';
+}
+
+async function downloadRegistratiesCsv() {
+    const knop = document.getElementById('downloadCsvKnop');
+    const bericht = document.getElementById('downloadBericht');
+    bericht.classList.add('hidden');
+    knop.disabled = true;
+    try {
+        const response = await fetch(API_URL);
+        if (!response.ok) {
+            throw new Error(`Download mislukt (HTTP ${response.status}).`);
+        }
+        const registraties = await response.json();
+        const bestand = new Blob([maakRegistratiesCsv(registraties)], { type: 'text/csv;charset=utf-8' });
+        const url = URL.createObjectURL(bestand);
+        try {
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'doucheregistraties.csv';
+            document.body.appendChild(link);
+            try {
+                link.click();
+            } finally {
+                link.remove();
+            }
+        } finally {
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+    } catch (error) {
+        bericht.textContent = error.message || 'Downloaden is niet gelukt.';
+        bericht.classList.remove('hidden');
+        console.error(error);
+    } finally {
+        knop.disabled = false;
+    }
+}
+
 async function laadRegistraties() {
     const tbody = document.getElementById('tabelBody');
     tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-gray-500">Laden...</td></tr>';
@@ -274,6 +336,7 @@ if (pagina === 'login') {
 } else if (pagina === 'douches') {
     document.getElementById('registratieForm').addEventListener('submit', verstuurRegistratie);
     document.getElementById('verversKnop').addEventListener('click', laadRegistraties);
+    document.getElementById('downloadCsvKnop').addEventListener('click', downloadRegistratiesCsv);
     document.getElementById('bewerkForm').addEventListener('submit', slaBewerkingOp);
     document.getElementById('bewerkAnnuleerKnop').addEventListener('click', annuleerBewerking);
     document.getElementById('historiekSluitenKnop').addEventListener('click', sluitHistoriek);
