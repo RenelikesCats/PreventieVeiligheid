@@ -212,6 +212,7 @@ async function laadRegistraties() {
                     <td data-label="Geregistreerd door / historiek" class="px-6 py-4 text-sm text-gray-700"></td>
                     <td data-label="Acties" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         <button type="button" class="bewerkKnop min-h-[44px] text-blue-600 hover:text-blue-900 underline">Bewerken</button>
+                        <button type="button" class="verwijderKnop min-h-[44px] ml-3 text-red-700 hover:text-red-900 underline">Verwijderen</button>
                     </td>
                 `;
             const wijzigingCel = tr.children[3];
@@ -227,11 +228,45 @@ async function laadRegistraties() {
                 wijzigingCel.appendChild(knop);
             }
             tr.querySelector('.bewerkKnop').addEventListener('click', () => bewerkRegistratie(reg));
+            const verwijderKnop = tr.querySelector('.verwijderKnop');
+            verwijderKnop.addEventListener('click', () => verwijderRegistratie(reg, verwijderKnop));
             tbody.appendChild(tr);
         });
     } catch (error) {
         tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-red-500">${error.message || "Kan data niet ophalen. Controleer of Spring Boot draait."}</td></tr>`;
         console.error(error);
+    }
+}
+
+async function verwijderRegistratie(registratie, knop) {
+    const datum = new Date(registratie.datum).toLocaleString('nl-BE');
+    if (!window.confirm(`Registratie van ${datum} definitief verwijderen? Ook de bijbehorende wijzigingshistoriek wordt verwijderd. Dit kan niet ongedaan worden gemaakt.`)) {
+        return;
+    }
+    const bericht = document.getElementById('verwijderBericht');
+    bericht.classList.add('hidden');
+    knop.disabled = true;
+    try {
+        const csrf = await haalCsrfToken();
+        const response = await fetch(`${API_URL}/${registratie.id}`, {
+            method: 'DELETE',
+            headers: { [csrf.headerName]: csrf.token }
+        });
+        if (!response.ok) {
+            throw new Error(`Verwijderen mislukt (HTTP ${response.status}).`);
+        }
+        if (bewerkId === registratie.id) {
+            annuleerBewerking();
+        }
+        bericht.textContent = 'Registratie en bijbehorende historiek zijn verwijderd.';
+        bericht.className = 'mt-4 p-3 rounded bg-green-100 text-green-700';
+        await laadRegistraties();
+    } catch (error) {
+        bericht.textContent = error.message || 'Verwijderen is niet gelukt.';
+        bericht.className = 'mt-4 p-3 rounded bg-red-100 text-red-700';
+        console.error(error);
+    } finally {
+        knop.disabled = false;
     }
 }
 

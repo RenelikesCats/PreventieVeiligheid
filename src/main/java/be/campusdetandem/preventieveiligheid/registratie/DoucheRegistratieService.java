@@ -80,6 +80,14 @@ public class DoucheRegistratieService {
         return bestaand;
     }
 
+    @Transactional
+    public void verwijderRegistratie(Long id) {
+        DoucheRegistratie registratie = registratieRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Registratie niet gevonden."));
+        auditLogRepository.deleteByRegistratieId(id);
+        registratieRepository.delete(registratie);
+    }
+
     private void valideerTemperaturen(DoucheRegistratie registratie) {
         if (registratie.getTemperatuurHeen() == null || registratie.getTemperatuurTerug() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Beide temperaturen zijn verplicht.");

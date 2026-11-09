@@ -25,6 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+
 import java.util.Objects;
 
 @RestController
@@ -55,7 +56,7 @@ public class AuthController {
                                    HttpServletRequest httpRequest,
                                    HttpServletResponse httpResponse) {
         if (request.username() == null || request.username().isBlank()
-                || request.password() == null || request.password().isBlank()) {
+            || request.password() == null || request.password().isBlank()) {
             return ResponseEntity.badRequest().body(new ErrorResponse("Vul gebruikersnaam en wachtwoord in."));
         }
 
@@ -68,8 +69,8 @@ public class AuthController {
             User account = userRepository.findByNaamIgnoreCase(authentication.getName()).orElseThrow(
                     () -> new BadCredentialsException("Account niet meer beschikbaar."));
             if (account.isDeleted() || !Objects.equals(originalHash, account.getPasswordHash())
-                    || authentication.getAuthorities().stream()
-                    .noneMatch(authority -> authority.getAuthority().equals(account.getRole().name()))) {
+                || authentication.getAuthorities().stream()
+                        .noneMatch(authority -> authority.getAuthority().equals(account.getRole().name()))) {
                 throw new BadCredentialsException("Account is gewijzigd.");
             }
             sessionAuthenticationStrategy.onAuthentication(authentication, httpRequest, httpResponse);

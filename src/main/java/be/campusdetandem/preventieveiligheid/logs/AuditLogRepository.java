@@ -8,4 +8,6 @@ import java.util.List;
 public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
     @EntityGraph(attributePaths = {"registratie", "aangepastDoor"})
     List<AuditLog> findAllByOrderByAangepastOpDescIdDesc();
+
+    void deleteByRegistratieId(Long registratieId);
 }

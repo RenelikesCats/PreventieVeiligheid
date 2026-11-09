@@ -2,6 +2,7 @@ package be.campusdetandem.preventieveiligheid.registratie;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -25,5 +26,11 @@ public class DoucheRegistratieController {
     @PutMapping("/{id}")
     public DoucheRegistratie update(@PathVariable Long id, @RequestBody DoucheRegistratie nieuweData, Authentication authentication) {
         return service.updateRegistratie(id, nieuweData, authentication.getName());
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
+        service.verwijderRegistratie(id);
     }
 }
