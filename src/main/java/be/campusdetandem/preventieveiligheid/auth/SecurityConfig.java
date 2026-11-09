@@ -1,7 +1,7 @@
 package be.campusdetandem.preventieveiligheid.auth;
 
-import be.campusdetandem.preventieveiligheid.registratie.User;
-import be.campusdetandem.preventieveiligheid.registratie.UserRepository;
+import be.campusdetandem.preventieveiligheid.user.User;
+import be.campusdetandem.preventieveiligheid.user.UserRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;

@@ -212,7 +212,7 @@ async function laadRegistraties() {
                 const knop = document.createElement('button');
                 knop.type = 'button';
                 knop.className = 'block mt-1 text-blue-600 hover:text-blue-900 underline';
-                knop.textContent = 'Bekijk historiek';
+                knop.textContent = 'Bewerkt (zie historiek)';
                 knop.addEventListener('click', () => toonHistoriek(reg));
                 wijzigingCel.appendChild(knop);
             }
@@ -342,4 +342,4 @@ if (pagina === 'login') {
     document.getElementById('historiekSluitenKnop').addEventListener('click', sluitHistoriek);
 }
 
-herstelSessie();
+ herstelSessie();

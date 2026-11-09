@@ -1,4 +1,4 @@
-package be.campusdetandem.preventieveiligheid.registratie;
+package be.campusdetandem.preventieveiligheid.user;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;

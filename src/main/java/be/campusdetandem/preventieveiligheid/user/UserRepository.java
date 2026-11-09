@@ -1,4 +1,4 @@
-package be.campusdetandem.preventieveiligheid.registratie;
+package be.campusdetandem.preventieveiligheid.user;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

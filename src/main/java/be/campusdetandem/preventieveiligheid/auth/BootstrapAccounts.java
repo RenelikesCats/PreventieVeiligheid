@@ -1,8 +1,8 @@
 package be.campusdetandem.preventieveiligheid.auth;
 
-import be.campusdetandem.preventieveiligheid.registratie.Role;
-import be.campusdetandem.preventieveiligheid.registratie.User;
-import be.campusdetandem.preventieveiligheid.registratie.UserRepository;
+import be.campusdetandem.preventieveiligheid.user.Role;
+import be.campusdetandem.preventieveiligheid.user.User;
+import be.campusdetandem.preventieveiligheid.user.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;

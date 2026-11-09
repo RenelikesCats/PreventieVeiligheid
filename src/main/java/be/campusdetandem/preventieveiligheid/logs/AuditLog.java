@@ -1,11 +1,10 @@
 package be.campusdetandem.preventieveiligheid.logs;
 
-import be.campusdetandem.preventieveiligheid.registratie.User;
+import be.campusdetandem.preventieveiligheid.user.User;
 import be.campusdetandem.preventieveiligheid.registratie.DoucheRegistratie;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 
-import java.time.Instant;
 import java.time.LocalDateTime;
 
 @Entity

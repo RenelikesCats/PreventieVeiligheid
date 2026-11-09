@@ -1,5 +1,6 @@
 package be.campusdetandem.preventieveiligheid.registratie;
 
+import be.campusdetandem.preventieveiligheid.user.User;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
