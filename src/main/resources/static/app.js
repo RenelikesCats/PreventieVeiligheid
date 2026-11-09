@@ -207,7 +207,7 @@ async function laadRegistraties() {
 
             tr.innerHTML = `
                     <td data-label="Datum &amp; tijd" class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${datum}</td>
-                    <td data-label="HEEN (°C)" class="px-6 py-4 whitespace-nowrap text-sm font-bold ${reg.temperatuurHeen < 60 ? 'text-orange-500' : 'text-green-600'}">${reg.temperatuurHeen}</td>
+                    <td data-label="HEEN (°C)" class="px-6 py-4 whitespace-nowrap text-sm font-bold ${reg.temperatuurHeen < 60 ? 'text-red-500' : 'text-green-600'}">${reg.temperatuurHeen}</td>
                     <td data-label="TERUG (°C)" class="px-6 py-4 whitespace-nowrap text-sm font-bold ${reg.temperatuurTerug < 55 ? 'text-red-500' : 'text-green-600'}">${reg.temperatuurTerug}</td>
                     <td data-label="Geregistreerd door / historiek" class="px-6 py-4 text-sm text-gray-700"></td>
                     <td data-label="Acties" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">

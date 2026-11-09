@@ -6,6 +6,19 @@
     <title>Preventie en veiligheidsplatform - Doucheregistratie</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
+        .registraties-tabel {
+            border-collapse: separate;
+            border-spacing: 0 12px;
+        }
+        .registraties-tabel tbody tr {
+            background: white;
+        }
+        .registraties-tabel tbody td:first-child {
+            border-radius: 0.5rem 0 0 0.5rem;
+        }
+        .registraties-tabel tbody td:last-child {
+            border-radius: 0 0.5rem 0.5rem 0;
+        }
         @media (max-width: 767px) {
             .registraties-tabel, .registraties-tabel tbody, .registraties-tabel tr, .registraties-tabel td {
                 display: block;
@@ -20,6 +33,17 @@
                 overflow: hidden;
                 clip: rect(0, 0, 0, 0);
                 white-space: nowrap;
+            }
+            .registraties-tabel tbody tr {
+                margin-bottom: 15px;
+                border-radius: 0.5rem;
+            }
+            .registraties-tabel tbody tr:last-child {
+                margin-bottom: 0;
+            }
+            .registraties-tabel tbody td:first-child,
+            .registraties-tabel tbody td:last-child {
+                border-radius: 0;
             }
             .registraties-tabel td {
                 padding: 0.5rem 1rem;
@@ -93,7 +117,7 @@
             Terug naar registraties
         </a>
         <h2 class="text-2xl font-bold mb-4">Dashboard Beheerder - Doucheregistraties</h2>
-        <div class="bg-white rounded-lg shadow-md overflow-x-auto">
+        <div class="bg-gray-100 rounded-lg overflow-x-auto">
             <table class="registraties-tabel min-w-full">
                 <thead class="bg-gray-200">
                 <tr>
@@ -104,7 +128,7 @@
                     <th class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase">Acties</th>
                 </tr>
                 </thead>
-                <tbody id="tabelBody" class="divide-y divide-gray-200">
+                <tbody id="tabelBody">
                 <!-- Data wordt hier via JS ingeladen -->
                 </tbody>
             </table>
