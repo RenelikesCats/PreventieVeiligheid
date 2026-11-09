@@ -1,44 +1,20 @@
 const API_URL = '/api/registraties/douches';
-let huidigeGebruiker = null;
+const pagina = document.body.dataset.pagina;
+let bewerkId = null;
 
 function toonDashboard(gebruiker) {
-    huidigeGebruiker = gebruiker;
-    document.getElementById('loginScherm').classList.add('hidden');
     document.getElementById('userInfo').classList.remove('hidden');
     document.getElementById('rolWeergave').innerText = `${gebruiker.naam} (${gebruiker.role})`;
-    toonOverzicht();
-}
-
-function toonOverzicht() {
-    document.getElementById('medewerkerScherm').classList.add('hidden');
-    document.getElementById('beheerderScherm').classList.add('hidden');
-    document.getElementById('overzichtScherm').classList.remove('hidden');
-}
-
-function openDoucheregistratie() {
-    if (!huidigeGebruiker) {
-        return;
+    if (pagina === 'dashboard') {
+        document.getElementById('overzichtScherm').classList.remove('hidden');
+    } else if (pagina === 'douches') {
+        if (gebruiker.role === 'MEDEWERKER') {
+            document.getElementById('medewerkerScherm').classList.remove('hidden');
+        } else if (gebruiker.role === 'BEHEERDER') {
+            document.getElementById('beheerderScherm').classList.remove('hidden');
+            laadRegistraties();
+        }
     }
-    if (huidigeGebruiker.role === 'MEDEWERKER') {
-        document.getElementById('overzichtScherm').classList.add('hidden');
-        document.getElementById('medewerkerScherm').classList.remove('hidden');
-    } else if (huidigeGebruiker.role === 'BEHEERDER') {
-        document.getElementById('overzichtScherm').classList.add('hidden');
-        document.getElementById('beheerderScherm').classList.remove('hidden');
-        laadRegistraties();
-    }
-}
-
-function toonLogin() {
-    huidigeGebruiker = null;
-    document.getElementById('loginScherm').classList.remove('hidden');
-    document.getElementById('userInfo').classList.add('hidden');
-    document.getElementById('overzichtScherm').classList.add('hidden');
-    document.getElementById('medewerkerScherm').classList.add('hidden');
-    document.getElementById('beheerderScherm').classList.add('hidden');
-    document.getElementById('registratieForm').reset();
-    document.getElementById('formBericht').classList.add('hidden');
-    document.getElementById('tabelBody').innerHTML = '';
 }
 
 async function haalCsrfToken() {
@@ -72,7 +48,7 @@ async function logIn(event) {
             throw new Error(result.message || `Inloggen mislukt (HTTP ${response.status}).`);
         }
         document.getElementById('loginForm').reset();
-        toonDashboard(result);
+        window.location.assign('/dashboard.html');
     } catch (error) {
         bericht.innerText = error.message || 'Inloggen is niet gelukt.';
         bericht.className = 'mt-4 p-3 rounded bg-red-100 text-red-700 block';
@@ -89,8 +65,10 @@ async function logUit() {
         if (!response.ok) {
             throw new Error(`Uitloggen mislukt (HTTP ${response.status}).`);
         }
-        toonLogin();
+        window.location.assign('/');
     } catch (error) {
+        document.getElementById('sessieBericht').textContent = error.message || 'Uitloggen is niet gelukt.';
+        document.getElementById('sessieBericht').classList.remove('hidden');
         console.error(error);
     }
 }
@@ -136,7 +114,7 @@ async function verstuurRegistratie(e) {
 // --- BEHEERDER LOGICA ---
 async function laadRegistraties() {
     const tbody = document.getElementById('tabelBody');
-    tbody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-gray-500">Laden...</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-gray-500">Laden...</td></tr>';
 
     try {
         const response = await fetch(API_URL);
@@ -147,7 +125,7 @@ async function laadRegistraties() {
 
         tbody.innerHTML = '';
         if (data.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-gray-500">Geen registraties gevonden.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-gray-500">Geen registraties gevonden.</td></tr>';
             return;
         }
 
@@ -159,39 +137,146 @@ async function laadRegistraties() {
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${datum}</td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm font-bold ${reg.temperatuurHeen < 60 ? 'text-orange-500' : 'text-green-600'}">${reg.temperatuurHeen}</td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm font-bold ${reg.temperatuurTerug < 55 ? 'text-red-500' : 'text-green-600'}">${reg.temperatuurTerug}</td>
+                    <td class="px-6 py-4 text-sm text-gray-700"></td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        <button type="button" class="text-blue-600 hover:text-blue-900">Bewerken</button>
+                        <button type="button" class="bewerkKnop text-blue-600 hover:text-blue-900">Bewerken</button>
                     </td>
                 `;
-            tr.querySelector('button').addEventListener('click', () => bewerkRegistratie(reg.id));
+            const wijzigingCel = tr.children[3];
+            const medewerker = document.createElement('span');
+            medewerker.textContent = reg.ingevuldDoor?.naam || 'Onbekende medewerker';
+            wijzigingCel.appendChild(medewerker);
+            if (reg.wijzigingen.length > 0) {
+                const knop = document.createElement('button');
+                knop.type = 'button';
+                knop.className = 'block mt-1 text-blue-600 hover:text-blue-900 underline';
+                knop.textContent = 'Bekijk historiek';
+                knop.addEventListener('click', () => toonHistoriek(reg));
+                wijzigingCel.appendChild(knop);
+            }
+            tr.querySelector('.bewerkKnop').addEventListener('click', () => bewerkRegistratie(reg));
             tbody.appendChild(tr);
         });
     } catch (error) {
-        tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-red-500">${error.message || "Kan data niet ophalen. Controleer of Spring Boot draait."}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-red-500">${error.message || "Kan data niet ophalen. Controleer of Spring Boot draait."}</td></tr>`;
         console.error(error);
     }
 }
 
-function bewerkRegistratie(id) {
-    alert("Hier kan functionaliteit toegevoegd worden om record " + id + " te bewerken (PUT request naar de backend).");
+function toonHistoriek(registratie) {
+    const dialog = document.getElementById('historiekDialog');
+    const lijst = document.getElementById('historiekLijst');
+    document.getElementById('historiekRegistratie').textContent =
+        `Geregistreerd door ${registratie.ingevuldDoor?.naam || 'onbekende medewerker'} op ${new Date(registratie.datum).toLocaleString('nl-BE')}`;
+    lijst.replaceChildren();
+    registratie.wijzigingen.forEach(wijziging => {
+        const regel = document.createElement('li');
+        regel.className = 'border-l-4 border-blue-500 pl-3';
+        const titel = document.createElement('p');
+        titel.className = 'font-semibold';
+        titel.textContent = `${wijziging.aangepastDoor} - ${new Date(wijziging.aangepastOp).toLocaleString('nl-BE')}`;
+        const details = document.createElement('p');
+        details.textContent = wijziging.details;
+        regel.appendChild(titel);
+        regel.appendChild(details);
+        lijst.appendChild(regel);
+    });
+    dialog.showModal();
+}
+
+function sluitHistoriek() {
+    const dialog = document.getElementById('historiekDialog');
+    if (dialog.open) {
+        dialog.close();
+    }
+}
+
+function bewerkRegistratie(registratie) {
+    bewerkId = registratie.id;
+    document.getElementById('bewerkTempHeen').value = registratie.temperatuurHeen;
+    document.getElementById('bewerkTempTerug').value = registratie.temperatuurTerug;
+    document.getElementById('bewerkBericht').classList.add('hidden');
+    document.getElementById('bewerkScherm').classList.remove('hidden');
+    document.getElementById('bewerkTempHeen').focus();
+}
+
+function annuleerBewerking() {
+    bewerkId = null;
+    document.getElementById('bewerkScherm').classList.add('hidden');
+    document.getElementById('bewerkForm').reset();
+    document.getElementById('bewerkBericht').classList.add('hidden');
+}
+
+async function slaBewerkingOp(event) {
+    event.preventDefault();
+    if (bewerkId === null) {
+        return;
+    }
+    const bericht = document.getElementById('bewerkBericht');
+    const opslaanKnop = document.getElementById('bewerkOpslaanKnop');
+    opslaanKnop.disabled = true;
+    try {
+        const csrf = await haalCsrfToken();
+        const response = await fetch(`${API_URL}/${bewerkId}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                [csrf.headerName]: csrf.token
+            },
+            body: JSON.stringify({
+                temperatuurHeen: parseFloat(document.getElementById('bewerkTempHeen').value),
+                temperatuurTerug: parseFloat(document.getElementById('bewerkTempTerug').value)
+            })
+        });
+        if (!response.ok) {
+            throw new Error(`Wijzigen mislukt (HTTP ${response.status}).`);
+        }
+        annuleerBewerking();
+        await laadRegistraties();
+    } catch (error) {
+        bericht.innerText = error.message || 'Wijzigen is niet gelukt.';
+        bericht.className = 'mt-4 p-3 rounded bg-red-100 text-red-700 block';
+        console.error(error);
+    } finally {
+        opslaanKnop.disabled = false;
+    }
 }
 
 async function herstelSessie() {
     try {
         const response = await fetch('/api/auth/me');
         if (response.ok) {
-            toonDashboard(await response.json());
+            const gebruiker = await response.json();
+            if (pagina === 'login') {
+                window.location.replace('/dashboard.html');
+            } else {
+                toonDashboard(gebruiker);
+            }
+        } else if (response.status === 401) {
+            if (pagina === 'login') {
+                document.getElementById('loginScherm').classList.remove('hidden');
+            } else {
+                window.location.replace('/');
+            }
+        } else {
+            throw new Error(`Sessie ophalen mislukt (HTTP ${response.status}).`);
         }
     } catch (error) {
+        document.getElementById('sessieBericht').textContent = error.message || 'Sessie ophalen mislukt.';
+        document.getElementById('sessieBericht').classList.remove('hidden');
         console.error(error);
     }
 }
 
-document.getElementById('loginForm').addEventListener('submit', logIn);
 document.getElementById('uitloggenKnop').addEventListener('click', logUit);
-document.getElementById('doucheKnop').addEventListener('click', openDoucheregistratie);
-document.querySelectorAll('.terugKnop').forEach(button => button.addEventListener('click', toonOverzicht));
-document.getElementById('registratieForm').addEventListener('submit', verstuurRegistratie);
-document.getElementById('verversKnop').addEventListener('click', laadRegistraties);
+if (pagina === 'login') {
+    document.getElementById('loginForm').addEventListener('submit', logIn);
+} else if (pagina === 'douches') {
+    document.getElementById('registratieForm').addEventListener('submit', verstuurRegistratie);
+    document.getElementById('verversKnop').addEventListener('click', laadRegistraties);
+    document.getElementById('bewerkForm').addEventListener('submit', slaBewerkingOp);
+    document.getElementById('bewerkAnnuleerKnop').addEventListener('click', annuleerBewerking);
+    document.getElementById('historiekSluitenKnop').addEventListener('click', sluitHistoriek);
+}
 
 herstelSessie();

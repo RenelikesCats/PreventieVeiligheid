@@ -3,10 +3,17 @@ package be.campusdetandem.preventieveiligheid.registratie;
 import be.campusdetandem.preventieveiligheid.logs.AuditLog;
 import be.campusdetandem.preventieveiligheid.logs.AuditLogRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @Service
 public class DoucheRegistratieService {
@@ -18,10 +25,23 @@ public class DoucheRegistratieService {
     @Autowired
     private UserRepository userRepository;
 
-    public DoucheRegistratie saveNieuweRegistratie(DoucheRegistratie registratie, String medewerkerNaam) {
-        if (registratie.getTemperatuurHeen() == null || registratie.getTemperatuurTerug() == null) {
-            throw new IllegalArgumentException("Beide temperaturen zijn verplicht.");
+    @Transactional(readOnly = true)
+    public List<RegistratieOverzicht> getRegistraties() {
+        Map<Long, List<Wijziging>> wijzigingenPerRegistratie = new HashMap<>();
+        for (AuditLog log : auditLogRepository.findAllByOrderByAangepastOpDescIdDesc()) {
+            wijzigingenPerRegistratie.computeIfAbsent(log.getRegistratie().getId(), key -> new ArrayList<>())
+                    .add(new Wijziging(log.getAangepastDoor().getNaam(), log.getAangepastOp(), log.getWijzigingDetails()));
         }
+        return registratieRepository.findAllByOrderByDatumDesc().stream()
+                .map(registratie -> new RegistratieOverzicht(
+                        registratie.getId(), registratie.getDatum(), registratie.getTemperatuurHeen(),
+                        registratie.getTemperatuurTerug(), registratie.getIngevuldDoor(),
+                        wijzigingenPerRegistratie.getOrDefault(registratie.getId(), List.of())))
+                .toList();
+    }
+
+    public DoucheRegistratie saveNieuweRegistratie(DoucheRegistratie registratie, String medewerkerNaam) {
+        valideerTemperaturen(registratie);
         User medewerker = userRepository.findByNaamIgnoreCase(medewerkerNaam)
                 .orElseThrow(() -> new IllegalStateException("De ingelogde medewerker bestaat niet meer."));
         registratie.setIngevuldDoor(medewerker);
@@ -32,8 +52,11 @@ public class DoucheRegistratieService {
         return registratieRepository.save(registratie);
     }
 
+    @Transactional
     public DoucheRegistratie updateRegistratie(Long id, DoucheRegistratie nieuweData, String beheerderNaam) {
-        DoucheRegistratie bestaand = registratieRepository.findById(id).orElseThrow();
+        valideerTemperaturen(nieuweData);
+        DoucheRegistratie bestaand = registratieRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Registratie niet gevonden."));
         User beheerder = userRepository.findByNaamIgnoreCase(beheerderNaam)
                 .orElseThrow(() -> new IllegalStateException("De ingelogde beheerder bestaat niet meer."));
 
@@ -50,10 +73,21 @@ public class DoucheRegistratieService {
         log.setAangepastDoor(beheerder);
         log.setAangepastOp(LocalDateTime.now());
         log.setWijzigingDetails(logDetails);
-        auditLogRepository.save(log); // Logboek dat audit-klaar is
+        auditLogRepository.save(log);
 
         return bestaand;
     }
+
+    private void valideerTemperaturen(DoucheRegistratie registratie) {
+        if (registratie.getTemperatuurHeen() == null || registratie.getTemperatuurTerug() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Beide temperaturen zijn verplicht.");
+        }
+    }
+
+    public record Wijziging(String aangepastDoor, LocalDateTime aangepastOp, String details) {}
+
+    public record RegistratieOverzicht(Long id, LocalDateTime datum, BigDecimal temperatuurHeen,
+                                      BigDecimal temperatuurTerug, User ingevuldDoor, List<Wijziging> wijzigingen) {}
 
     private void triggerAlarm(String message) {
         // Logica voor directe alarmering bij afwijkingen

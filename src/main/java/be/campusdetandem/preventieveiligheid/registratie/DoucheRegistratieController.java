@@ -12,12 +12,9 @@ public class DoucheRegistratieController {
 
     @Autowired
     private DoucheRegistratieService service;
-    @Autowired
-    private DoucheRegistratieRepository repository;
-
     @GetMapping
-    public List<DoucheRegistratie> getAllRegistraties() {
-        return repository.findAllByOrderByDatumDesc();
+    public List<DoucheRegistratieService.RegistratieOverzicht> getAllRegistraties() {
+        return service.getRegistraties();
     }
 
     @PostMapping

@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Veiligheidsplatform - Registraties</title>
+    <title>Veiligheidsplatform - Inloggen</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-gray-100 min-h-screen">
+<body data-pagina="login" class="bg-gray-100 min-h-screen">
 
 <!-- Navigatiebalk -->
 <nav class="bg-blue-600 text-white p-4 shadow-md">
@@ -19,10 +19,10 @@
     </div>
 </nav>
 
-<div class="max-w-6xl mx-auto p-4 mt-6">
-
+<main class="max-w-6xl mx-auto p-4 mt-6">
+    <div id="sessieBericht" class="hidden mb-4 p-3 rounded bg-red-100 text-red-700" role="alert"></div>
     <!-- LOGIN SCHERM -->
-    <div id="loginScherm" class="bg-white p-8 rounded-lg shadow-md max-w-md mx-auto mt-10">
+    <div id="loginScherm" class="hidden bg-white p-8 rounded-lg shadow-md max-w-md mx-auto mt-10">
         <h2 class="text-2xl font-bold mb-6 text-center">Inloggen</h2>
         <form id="loginForm" class="space-y-4">
             <div>
@@ -41,81 +41,7 @@
         </form>
         <div id="loginBericht" class="mt-4 hidden p-3 rounded" role="alert"></div>
     </div>
-
-    <!-- OVERZICHT REGISTRATIES -->
-    <div id="overzichtScherm" class="hidden">
-        <h2 class="text-2xl font-bold mb-2">Registraties</h2>
-        <p class="text-gray-600 mb-6">Kies een registratie om verder te gaan.</p>
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <button id="doucheKnop" type="button"
-                    class="bg-white p-6 rounded-lg shadow-md text-left hover:shadow-lg focus:ring-2 focus:ring-blue-500">
-                <span class="block text-lg font-bold text-blue-700">Doucheregistratie</span>
-                <span class="block mt-2 text-sm text-gray-600">Temperatuur van de douches</span>
-            </button>
-        </div>
-    </div>
-
-    <!-- MEDEWERKER DASHBOARD (Formulier) -->
-    <div id="medewerkerScherm" class="hidden bg-white p-6 rounded-lg shadow-md max-w-2xl mx-auto">
-        <button type="button" class="terugKnop mb-4 text-blue-700 hover:underline">
-            Terug naar registraties
-        </button>
-        <h2 class="text-2xl font-bold mb-4">Registratiefiche: Temperatuur Douches</h2>
-
-        <div class="bg-yellow-100 border-l-4 border-yellow-500 p-4 mb-6 text-sm text-yellow-800">
-            <h3 class="font-bold mb-1">Informatie & Controlelijst</h3>
-            <ul class="list-disc ml-5">
-                <li>Temperatuur HEEN rond de 60°C houden!</li>
-                <li>Temperatuur TERUG boven de 55°C houden!</li>
-                <li>Bij opstart temperatuur tot 80°C brengen en spoelen!</li>
-            </ul>
-        </div>
-
-        <form id="registratieForm" class="space-y-4">
-            <div>
-                <label class="block text-sm font-bold text-gray-700">Temperatuur HEEN (°C)</label>
-                <input type="number" step="0.1" id="tempHeen" required
-                       class="mt-1 block w-full p-2 border border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500">
-            </div>
-            <div>
-                <label class="block text-sm font-bold text-gray-700">Temperatuur TERUG (°C)</label>
-                <input type="number" step="0.1" id="tempTerug" required
-                       class="mt-1 block w-full p-2 border border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500">
-            </div>
-            <button type="submit" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded">
-                Registratie Opslaan
-            </button>
-        </form>
-        <div id="formBericht" class="mt-4 hidden p-3 rounded"></div>
-    </div>
-
-    <!-- BEHEERDER DASHBOARD (Overzicht) -->
-    <div id="beheerderScherm" class="hidden">
-        <button type="button" class="terugKnop mb-4 text-blue-700 hover:underline">
-            Terug naar registraties
-        </button>
-        <h2 class="text-2xl font-bold mb-4">Dashboard Beheerder - Doucheregistraties</h2>
-        <div class="bg-white rounded-lg shadow-md overflow-hidden">
-            <table class="min-w-full">
-                <thead class="bg-gray-200">
-                <tr>
-                    <th class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase">Datum & Tijd</th>
-                    <th class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase">HEEN (°C)</th>
-                    <th class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase">TERUG (°C)</th>
-                    <th class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase">Acties</th>
-                </tr>
-                </thead>
-                <tbody id="tabelBody" class="divide-y divide-gray-200">
-                <!-- Data wordt hier via JS ingeladen -->
-                </tbody>
-            </table>
-        </div>
-        <button id="verversKnop" type="button" class="mt-4 bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded">
-            Ververs Data
-        </button>
-    </div>
-
-</div>
+</main>
 
 <script src="/app.js"></script>
 </body>
