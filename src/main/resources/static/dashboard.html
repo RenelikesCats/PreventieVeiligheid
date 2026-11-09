@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veiligheidsplatform - Registraties</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body data-pagina="dashboard" class="bg-gray-100 min-h-screen">
+
+<!-- Navigatiebalk -->
+<nav class="bg-blue-600 text-white p-4 shadow-md">
+    <div class="max-w-6xl mx-auto flex justify-between items-center">
+        <h1 class="text-xl font-bold">Veiligheidsplatform</h1>
+        <div id="userInfo" class="hidden">
+            <span id="rolWeergave" class="mr-4 font-semibold"></span>
+            <button id="uitloggenKnop" type="button" class="bg-red-500 hover:bg-red-600 px-3 py-1 rounded">Uitloggen</button>
+        </div>
+    </div>
+</nav>
+
+<main class="max-w-6xl mx-auto p-4 mt-6">
+    <div id="sessieBericht" class="hidden mb-4 p-3 rounded bg-red-100 text-red-700" role="alert"></div>
+    <!-- OVERZICHT REGISTRATIES -->
+    <div id="overzichtScherm" class="hidden">
+        <h2 class="text-2xl font-bold mb-2">Registraties</h2>
+        <p class="text-gray-600 mb-6">Kies een registratie om verder te gaan.</p>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <a href="/douches.html"
+                    class="block bg-white p-6 rounded-lg shadow-md text-left hover:shadow-lg focus:ring-2 focus:ring-blue-500">
+                <span class="block text-lg font-bold text-blue-700">Doucheregistratie</span>
+                <span class="block mt-2 text-sm text-gray-600">Temperatuur van de douches</span>
+            </a>
+        </div>
+    </div>
+</main>
+
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veiligheidsplatform - Doucheregistratie</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body data-pagina="douches" class="bg-gray-100 min-h-screen">
+
+<!-- Navigatiebalk -->
+<nav class="bg-blue-600 text-white p-4 shadow-md">
+    <div class="max-w-6xl mx-auto flex justify-between items-center">
+        <h1 class="text-xl font-bold">Veiligheidsplatform</h1>
+        <div id="userInfo" class="hidden">
+            <span id="rolWeergave" class="mr-4 font-semibold"></span>
+            <button id="uitloggenKnop" type="button" class="bg-red-500 hover:bg-red-600 px-3 py-1 rounded">Uitloggen</button>
+        </div>
+    </div>
+</nav>
+
+<main class="max-w-6xl mx-auto p-4 mt-6">
+    <div id="sessieBericht" class="hidden mb-4 p-3 rounded bg-red-100 text-red-700" role="alert"></div>
+    <!-- MEDEWERKER DASHBOARD (Formulier) -->
+    <div id="medewerkerScherm" class="hidden bg-white p-6 rounded-lg shadow-md max-w-2xl mx-auto">
+        <a href="/dashboard.html" class="inline-block mb-4 text-blue-700 hover:underline">
+            Terug naar registraties
+        </a>
+        <h2 class="text-2xl font-bold mb-4">Registratiefiche: Temperatuur Douches</h2>
+
+        <div class="bg-yellow-100 border-l-4 border-yellow-500 p-4 mb-6 text-sm text-yellow-800">
+            <h3 class="font-bold mb-1">Informatie & Controlelijst</h3>
+            <ul class="list-disc ml-5">
+                <li>Temperatuur HEEN rond de 60°C houden!</li>
+                <li>Temperatuur TERUG boven de 55°C houden!</li>
+                <li>Bij opstart temperatuur tot 80°C brengen en spoelen!</li>
+            </ul>
+        </div>
+
+        <form id="registratieForm" class="space-y-4">
+            <div>
+                <label class="block text-sm font-bold text-gray-700">Temperatuur HEEN (°C)</label>
+                <input type="number" step="0.1" id="tempHeen" required
+                       class="mt-1 block w-full p-2 border border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            <div>
+                <label class="block text-sm font-bold text-gray-700">Temperatuur TERUG (°C)</label>
+                <input type="number" step="0.1" id="tempTerug" required
+                       class="mt-1 block w-full p-2 border border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            <button type="submit" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded">
+                Registratie Opslaan
+            </button>
+        </form>
+        <div id="formBericht" class="mt-4 hidden p-3 rounded"></div>
+    </div>
+
+    <!-- BEHEERDER DASHBOARD (Overzicht) -->
+    <div id="beheerderScherm" class="hidden">
+        <a href="/dashboard.html" class="inline-block mb-4 text-blue-700 hover:underline">
+            Terug naar registraties
+        </a>
+        <h2 class="text-2xl font-bold mb-4">Dashboard Beheerder - Doucheregistraties</h2>
+        <div class="bg-white rounded-lg shadow-md overflow-x-auto">
+            <table class="min-w-full">
+                <thead class="bg-gray-200">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase">Datum & Tijd</th>
+                    <th class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase">HEEN (°C)</th>
+                    <th class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase">TERUG (°C)</th>
+                    <th class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase">Geregistreerd door / historiek</th>
+                    <th class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase">Acties</th>
+                </tr>
+                </thead>
+                <tbody id="tabelBody" class="divide-y divide-gray-200">
+                <!-- Data wordt hier via JS ingeladen -->
+                </tbody>
+            </table>
+        </div>
+        <button id="verversKnop" type="button" class="mt-4 bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded">
+            Ververs Data
+        </button>
+        <div id="bewerkScherm" class="hidden mt-6 bg-white p-6 rounded-lg shadow-md max-w-2xl">
+            <h3 class="text-xl font-bold mb-4">Doucheregistratie bewerken</h3>
+            <form id="bewerkForm" class="space-y-4">
+                <div>
+                    <label for="bewerkTempHeen" class="block text-sm font-bold text-gray-700">Temperatuur HEEN (°C)</label>
+                    <input type="number" step="0.1" id="bewerkTempHeen" required
+                           class="mt-1 block w-full p-2 border border-gray-300 rounded">
+                </div>
+                <div>
+                    <label for="bewerkTempTerug" class="block text-sm font-bold text-gray-700">Temperatuur TERUG (°C)</label>
+                    <input type="number" step="0.1" id="bewerkTempTerug" required
+                           class="mt-1 block w-full p-2 border border-gray-300 rounded">
+                </div>
+                <div class="flex gap-3">
+                    <button id="bewerkOpslaanKnop" type="submit" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded">Wijzigingen opslaan</button>
+                    <button id="bewerkAnnuleerKnop" type="button" class="bg-gray-200 hover:bg-gray-300 py-2 px-4 rounded">Annuleren</button>
+                </div>
+            </form>
+            <div id="bewerkBericht" class="mt-4 hidden p-3 rounded" role="alert"></div>
+        </div>
+    </div>
+
+</main>
+
+<dialog id="historiekDialog" aria-labelledby="historiekTitel"
+        class="rounded-lg shadow-xl p-6 w-full max-w-2xl max-h-[80vh] overflow-y-auto backdrop:bg-black/50">
+    <h2 id="historiekTitel" class="text-xl font-bold mb-4">Historiek doucheregistratie</h2>
+    <p id="historiekRegistratie" class="mb-4 text-sm text-gray-600"></p>
+    <ul id="historiekLijst" class="space-y-4"></ul>
+    <button id="historiekSluitenKnop" type="button" class="mt-6 bg-gray-200 hover:bg-gray-300 py-2 px-4 rounded" autofocus>
+        Sluiten
+    </button>
+</dialog>
+
+<script src="/app.js"></script>
+</body>
+</html>
