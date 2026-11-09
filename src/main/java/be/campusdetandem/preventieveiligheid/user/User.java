@@ -24,12 +24,10 @@ public class User {
     public User() {
     }
 
-    // Constructor voor het makkelijk aanmaken van een referentie (gebruikt in de controller)
     public User(Long id) {
         this.id = id;
     }
 
-    // Getters en Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
