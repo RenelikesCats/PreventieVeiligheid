@@ -3,13 +3,40 @@ function initialiseerHerinneringen() {
     const periode = document.getElementById('herinneringPeriode');
     const bericht = document.getElementById('herinneringBericht');
     const opslaan = document.getElementById('herinneringOpslaan');
-    const verwijderen = document.getElementById('herinneringVerwijderen');
+    const toevoegen = document.getElementById('herinneringToevoegen');
+    const annuleren = document.getElementById('herinneringAnnuleren');
     const onderdeel = document.getElementById('herinneringOnderdeel');
     const veld = id => document.getElementById(id);
     let onderdelen = [];
-    let ingesteld = false;
+    let modus = 'toevoegen';
     const overzichten = new Map();
     let laden = true;
+
+    function sluitFormulier() {
+        veld('herinneringInstellingen').classList.add('hidden');
+        toevoegen.setAttribute('aria-expanded', 'false');
+    }
+
+    async function openFormulier(id, bewerken) {
+        modus = bewerken ? 'bewerken' : 'toevoegen';
+        const keuzes = bewerken ? onderdelen.filter(item => item.id === id) :
+            onderdelen.filter(item => overzichten.get(item.id)?.ingesteld === false);
+        onderdeel.replaceChildren();
+        for (const item of keuzes) {
+            const optie = document.createElement('option');
+            optie.value = item.id;
+            optie.textContent = item.naam;
+            onderdeel.appendChild(optie);
+        }
+        onderdeel.value = id;
+        veld('instellingenTitel').textContent = bewerken ? 'Herinnering bewerken' : 'Herinnering toevoegen';
+        opslaan.textContent = bewerken ? 'Wijzigingen opslaan' : 'Herinnering toevoegen';
+        bericht.classList.add('hidden');
+        veld('herinneringInstellingen').classList.remove('hidden');
+        toevoegen.setAttribute('aria-expanded', 'true');
+        await laadInstelling();
+        if (!opslaan.disabled) veld('herinneringEmail').focus();
+    }
 
     function toonBericht(tekst, fout) {
         bericht.textContent = tekst;
@@ -26,7 +53,6 @@ function initialiseerHerinneringen() {
 
     function toonInstelling(data) {
         const instelling = data.instelling;
-        ingesteld = data.ingesteld;
         veld('herinneringEmail').value = instelling.email || '';
         periode.value = instelling.periode;
         if (instelling.periode === 'WEEK') veld('weekDag').value = instelling.startdag;
@@ -87,11 +113,7 @@ function initialiseerHerinneringen() {
                 bewerken.type = 'button';
                 bewerken.disabled = laden;
                 bewerken.setAttribute('aria-label', `${data.ingesteld ? 'Herinnering bewerken' : 'Herinnering instellen'} voor ${item.naam}`);
-                bewerken.addEventListener('click', () => {
-                    onderdeel.value = item.id;
-                    bericht.classList.add('hidden');
-                    laadInstelling().then(() => veld('herinneringEmail').focus());
-                });
+                bewerken.addEventListener('click', () => openFormulier(item.id, data.ingesteld));
                 acties.appendChild(bewerken);
                 if (data.ingesteld) {
                     const knop = tekstElement('button', 'Verwijderen', 'min-h-[44px] text-red-700 underline');
@@ -121,31 +143,60 @@ function initialiseerHerinneringen() {
 
     function bezig(waarde, geladen = true) {
         laden = waarde;
-        onderdeel.disabled = waarde || onderdelen.length === 0;
+        const beschikbare = onderdelen.filter(item => overzichten.get(item.id)?.ingesteld === false);
+        onderdeel.disabled = waarde || modus === 'bewerken' || onderdeel.children.length === 0;
+        toevoegen.disabled = waarde || onderdelen.length === 0;
+        veld('herinneringToevoegenStatus').className = 'mt-2 text-sm text-gray-700';
+        veld('herinneringToevoegenStatus').textContent = !waarde && onderdelen.length && beschikbare.length === 0
+            ? (onderdelen.some(item => !overzichten.has(item.id))
+                ? 'Geen onderdelen beschikbaar om toe te voegen; sommige statussen konden niet worden opgehaald.'
+                : 'Voor alle beschikbare onderdelen is al een herinnering ingesteld. Gebruik Bewerken in het overzicht.')
+            : '';
         opslaan.disabled = waarde || !geladen;
-        verwijderen.disabled = waarde || !geladen || !ingesteld;
+        annuleren.disabled = waarde;
         tekenOverzicht();
     }
 
-    async function laadInstelling(naVerwijderen = false) {
+    async function laadInstelling() {
         bezig(true);
-        ingesteld = false;
         veld('onderdeelUitleg').textContent = onderdelen.find(item => item.id === onderdeel.value)?.uitleg || '';
         try {
             const data = await aanvraag(urlVoorOnderdeel());
             overzichten.set(onderdeel.value, data);
             toonInstelling(data);
+            if ((modus === 'toevoegen' && data.ingesteld) || (modus === 'bewerken' && !data.ingesteld)) {
+                bezig(false, false);
+                toonBericht('De herinnering is intussen gewijzigd. Kies opnieuw een actie in het overzicht.', true);
+                return;
+            }
             bezig(false);
         } catch (error) {
             overzichten.delete(onderdeel.value);
             bezig(false, false);
-            const prefix = naVerwijderen ? 'Herinnering verwijderd, maar instellingen opnieuw laden is mislukt. ' : '';
-            toonBericht(`${prefix}${error.message} Vernieuw de pagina om opnieuw te proberen.`, true);
+            toonBericht(`${error.message} Vernieuw de pagina om opnieuw te proberen.`, true);
             console.error(error);
         }
     }
 
     periode.addEventListener('change', wisselPeriode);
+    toevoegen.addEventListener('click', () => {
+        const beschikbaar = onderdelen.find(item => overzichten.get(item.id)?.ingesteld === false);
+        if (beschikbaar) {
+            openFormulier(beschikbaar.id, false);
+        } else {
+            sluitFormulier();
+            veld('herinneringToevoegenStatus').textContent = onderdelen.some(item => !overzichten.has(item.id))
+                ? 'Toevoegen is niet mogelijk omdat de status van sommige onderdelen niet kon worden opgehaald. Vernieuw de pagina.'
+                : 'Toevoegen is niet mogelijk: voor elk beschikbaar onderdeel bestaat al een herinnering. Gebruik Bewerken of Verwijderen in het overzicht.';
+            veld('herinneringToevoegenStatus').className = 'mt-2 p-3 rounded bg-yellow-100 text-yellow-800';
+            veld('herinneringToevoegenStatus').focus();
+        }
+    });
+    annuleren.addEventListener('click', () => {
+        sluitFormulier();
+        bericht.classList.add('hidden');
+        toevoegen.focus();
+    });
     onderdeel.addEventListener('change', () => {
         bericht.classList.add('hidden');
         laadInstelling();
@@ -167,6 +218,7 @@ function initialiseerHerinneringen() {
             });
             overzichten.set(onderdeel.value, data);
             toonInstelling(data);
+            sluitFormulier();
             toonBericht('Instellingen opgeslagen.', false);
         } catch (error) {
             toonBericht(error.message || 'Instellingen opslaan is niet gelukt.', true);
@@ -192,33 +244,21 @@ function initialiseerHerinneringen() {
         const vorige = overzichten.get(id);
         overzichten.set(id, { ...vorige, ingesteld: false });
         if (id === onderdeel.value) {
-            await laadInstelling(true);
-            if (!opslaan.disabled) toonBericht('Herinnering verwijderd.', false);
-        } else {
-            bezig(false);
-            toonBericht('Herinnering verwijderd.', false);
+            sluitFormulier();
         }
+        bezig(false);
+        toonBericht('Herinnering verwijderd.', false);
     }
-    verwijderen.addEventListener('click', () => verwijderHerinnering(onderdeel.value));
-
     bezig(true);
     aanvraag('/api/herinneringen/onderdelen').then(async data => {
         onderdelen = data;
-        onderdeel.replaceChildren();
-        for (const item of onderdelen) {
-            const optie = document.createElement('option');
-            optie.value = item.id;
-            optie.textContent = item.naam;
-            onderdeel.appendChild(optie);
-        }
         if (!onderdelen.length) throw new Error('Geen registratieonderdelen beschikbaar.');
-        onderdeel.value = onderdelen[0].id;
         const resultaten = await Promise.allSettled(onderdelen.map(item => aanvraag(urlVoor(item.id))));
         resultaten.forEach((resultaat, index) => {
             if (resultaat.status === 'fulfilled') overzichten.set(onderdelen[index].id, resultaat.value);
             else console.error(resultaat.reason);
         });
-        const geselecteerd = overzichten.get(onderdeel.value);
+        const geselecteerd = overzichten.get(onderdelen[0].id);
         if (geselecteerd) {
             veld('onderdeelUitleg').textContent = onderdelen[0].uitleg;
             toonInstelling(geselecteerd);

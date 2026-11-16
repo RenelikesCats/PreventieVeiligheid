@@ -24,7 +24,9 @@ en stelt het ontvangstadres en schema ervoor in. Momenteel is alleen de
 doucheregistratie beschikbaar. Het overzicht toont per onderdeel of een herinnering
 is ingesteld, met de ontvanger, het schema en knoppen om te bewerken of te verwijderen.
 Een ingestelde herinnering betekent niet dat al een e-mail is afgeleverd.
-Met **Herinnering verwijderen** worden het
+Via **Herinnering toevoegen** kies je een onderdeel zonder herinnering;
+bestaande herinneringen bewerk of verwijder je vanuit het overzicht.
+Bij verwijderen worden het
 adres, schema en de verzendstatus van het gekozen onderdeel verwijderd; eerder
 verstuurde e-mails en registraties blijven behouden. Zolang geen adres is opgeslagen worden geen
 mails verstuurd. De standaard is vanaf de 28e dagelijks om 09:00 uur.

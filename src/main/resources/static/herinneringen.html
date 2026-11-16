@@ -43,9 +43,12 @@
             <h3 id="overzichtTitel" class="text-xl font-bold mb-3">Overzicht per registratie</h3>
             <p id="overzichtStatus" class="mb-3 text-gray-600" role="status">Herinneringen laden...</p>
             <ul id="herinneringOverzicht" class="grid gap-4 md:grid-cols-2" aria-label="Herinneringen per registratie"></ul>
+            <button id="herinneringToevoegen" type="button" disabled aria-controls="herinneringInstellingen" aria-expanded="false"
+                    class="mt-4 min-h-[44px] bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded">Herinnering toevoegen</button>
+            <p id="herinneringToevoegenStatus" class="mt-2 text-sm text-gray-700" role="status" tabindex="-1"></p>
         </section>
-        <section id="herinneringInstellingen" aria-labelledby="instellingenTitel" class="bg-white p-4 sm:p-6 rounded-lg shadow-md max-w-xl">
-            <h3 id="instellingenTitel" class="text-xl font-bold mb-4">Herinnering instellen of wijzigen</h3>
+        <section id="herinneringInstellingen" aria-labelledby="instellingenTitel" class="hidden bg-white p-4 sm:p-6 rounded-lg shadow-md max-w-xl">
+            <h3 id="instellingenTitel" class="text-xl font-bold mb-4">Herinnering toevoegen</h3>
             <label for="herinneringOnderdeel" class="block font-bold">Registratieonderdeel</label>
             <select id="herinneringOnderdeel" disabled class="mt-1 mb-3 block w-full min-h-[44px] p-2 border rounded"></select>
             <p id="onderdeelUitleg" class="mb-4 text-gray-700"></p>
@@ -84,7 +87,7 @@
                 </div>
                 <div class="flex flex-wrap gap-3 mt-4">
                     <button id="herinneringOpslaan" type="submit" disabled class="min-h-[44px] bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded">Instellingen opslaan</button>
-                    <button id="herinneringVerwijderen" type="button" disabled class="min-h-[44px] bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded">Herinnering verwijderen</button>
+                    <button id="herinneringAnnuleren" type="button" class="min-h-[44px] bg-gray-200 hover:bg-gray-300 py-2 px-4 rounded">Annuleren</button>
                 </div>
             </form>
         </section>
