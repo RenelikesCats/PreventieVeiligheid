@@ -21,7 +21,10 @@ voer het resetscript niet uit op een database waarvan de gegevens behouden moete
 
 De beheerder kiest onder **E-mailherinneringen** een beschikbaar registratieonderdeel
 en stelt het ontvangstadres en schema ervoor in. Momenteel is alleen de
-doucheregistratie beschikbaar. Met **Herinnering verwijderen** worden het
+doucheregistratie beschikbaar. Het overzicht toont per onderdeel of een herinnering
+is ingesteld, met de ontvanger, het schema en knoppen om te bewerken of te verwijderen.
+Een ingestelde herinnering betekent niet dat al een e-mail is afgeleverd.
+Met **Herinnering verwijderen** worden het
 adres, schema en de verzendstatus van het gekozen onderdeel verwijderd; eerder
 verstuurde e-mails en registraties blijven behouden. Zolang geen adres is opgeslagen worden geen
 mails verstuurd. De standaard is vanaf de 28e dagelijks om 09:00 uur.
