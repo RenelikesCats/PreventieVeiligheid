@@ -58,7 +58,7 @@ function initialiseerAccountbeheer(huidigeGebruiker) {
             acties.className = 'flex flex-wrap gap-3 mt-2';
             const bewerken = document.createElement('button');
             bewerken.type = 'button';
-            bewerken.className = 'min-h-[44px] text-blue-700 underline';
+            bewerken.className = 'min-h-[44px] bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:opacity-50 disabled:cursor-not-allowed';
             bewerken.textContent = 'Bewerken';
             bewerken.addEventListener('click', () => {
                 bewerktAccount = account;
@@ -75,7 +75,7 @@ function initialiseerAccountbeheer(huidigeGebruiker) {
             if (account.role !== 'BEHEERDER') {
                 const verwijderen = document.createElement('button');
                 verwijderen.type = 'button';
-                verwijderen.className = 'min-h-[44px] text-red-700 underline';
+                verwijderen.className = 'min-h-[44px] bg-red-600 hover:bg-red-700 text-white font-semibold px-4 py-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:opacity-50 disabled:cursor-not-allowed';
                 verwijderen.textContent = 'Verwijderen';
                 verwijderen.addEventListener('click', async () => {
                     if (!window.confirm(`Account "${account.naam}" verwijderen? De registraties blijven bewaard.`)) return;

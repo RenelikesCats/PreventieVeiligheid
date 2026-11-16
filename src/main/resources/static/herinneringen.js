@@ -109,14 +109,14 @@ function initialiseerHerinneringen() {
             if (data) {
                 const acties = document.createElement('div');
                 acties.className = 'mt-3 flex flex-wrap gap-3';
-                const bewerken = tekstElement('button', data.ingesteld ? 'Bewerken' : 'Herinnering instellen', 'min-h-[44px] text-blue-700 underline');
+                const bewerken = tekstElement('button', data.ingesteld ? 'Bewerken' : 'Herinnering instellen', 'min-h-[44px] bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:opacity-50 disabled:cursor-not-allowed');
                 bewerken.type = 'button';
                 bewerken.disabled = laden;
                 bewerken.setAttribute('aria-label', `${data.ingesteld ? 'Herinnering bewerken' : 'Herinnering instellen'} voor ${item.naam}`);
                 bewerken.addEventListener('click', () => openFormulier(item.id, data.ingesteld));
                 acties.appendChild(bewerken);
                 if (data.ingesteld) {
-                    const knop = tekstElement('button', 'Verwijderen', 'min-h-[44px] text-red-700 underline');
+                    const knop = tekstElement('button', 'Verwijderen', 'min-h-[44px] bg-red-600 hover:bg-red-700 text-white font-semibold px-4 py-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:opacity-50 disabled:cursor-not-allowed');
                     knop.type = 'button';
                     knop.disabled = laden;
                     knop.setAttribute('aria-label', `Herinnering verwijderen voor ${item.naam}`);

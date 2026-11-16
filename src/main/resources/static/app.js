@@ -231,8 +231,10 @@ async function laadRegistraties() {
                     <td data-label="TERUG (°C)" class="px-6 py-4 whitespace-nowrap text-sm font-bold ${reg.temperatuurTerug < 55 ? 'text-red-500' : 'text-green-600'}">${reg.temperatuurTerug}</td>
                     <td data-label="Geregistreerd door / historiek" class="px-6 py-4 text-sm text-gray-700"></td>
                     <td data-label="Acties" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        <button type="button" class="bewerkKnop min-h-[44px] text-blue-600 hover:text-blue-900 underline">Bewerken</button>
-                        <button type="button" class="verwijderKnop min-h-[44px] ml-3 text-red-700 hover:text-red-900 underline">Verwijderen</button>
+                        <div class="flex flex-wrap gap-3">
+                            <button type="button" class="bewerkKnop min-h-[44px] bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:opacity-50 disabled:cursor-not-allowed">Bewerken</button>
+                            <button type="button" class="verwijderKnop min-h-[44px] bg-red-600 hover:bg-red-700 text-white font-semibold px-4 py-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:opacity-50 disabled:cursor-not-allowed">Verwijderen</button>
+                        </div>
                     </td>
                 `;
             const wijzigingCel = tr.children[3];
