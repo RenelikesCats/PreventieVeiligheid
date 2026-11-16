@@ -34,12 +34,13 @@ public class SecurityConfig {
                         .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/", "/index.html", "/dashboard.html", "/douches.html", "/accounts.html",
-                                "/app.js", "/accounts.js", "/error", "/api/auth/csrf", "/api/auth/login").permitAll()
+                                "/herinneringen.html", "/app.js", "/accounts.js", "/herinneringen.js", "/error", "/api/auth/csrf", "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/registraties/douches").hasAuthority("BEHEERDER")
                         .requestMatchers(HttpMethod.POST, "/api/registraties/douches").hasAuthority("MEDEWERKER")
                         .requestMatchers(HttpMethod.PUT, "/api/registraties/douches/**").hasAuthority("BEHEERDER")
                         .requestMatchers(HttpMethod.DELETE, "/api/registraties/douches/**").hasAuthority("BEHEERDER")
                         .requestMatchers("/api/users", "/api/users/**").hasAuthority("BEHEERDER")
+                        .requestMatchers("/api/herinneringen", "/api/herinneringen/**").hasAuthority("BEHEERDER")
                         .requestMatchers("/api/auth/me", "/api/auth/logout").authenticated()
                         .anyRequest().authenticated())
                 .formLogin(form -> form.disable())

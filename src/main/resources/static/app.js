@@ -17,6 +17,13 @@ function toonDashboard(gebruiker) {
         } else {
             window.location.replace('/dashboard.html');
         }
+    } else if (pagina === 'herinneringen') {
+        if (gebruiker.role === 'BEHEERDER') {
+            document.getElementById('herinneringenScherm').classList.remove('hidden');
+            initialiseerHerinneringen();
+        } else {
+            window.location.replace('/dashboard.html');
+        }
     } else if (pagina === 'douches') {
         if (gebruiker.role === 'MEDEWERKER') {
             document.getElementById('medewerkerScherm').classList.remove('hidden');

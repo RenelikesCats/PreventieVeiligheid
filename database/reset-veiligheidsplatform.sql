@@ -15,9 +15,21 @@ USE veiligheidsplatform;
 
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS audit_logs;
+DROP TABLE IF EXISTS herinnering_instellingen;
 DROP TABLE IF EXISTS douche_registraties;
 DROP TABLE IF EXISTS users;
 SET FOREIGN_KEY_CHECKS = 1;
+
+CREATE TABLE herinnering_instellingen (
+    onderdeel VARCHAR(255) NOT NULL PRIMARY KEY,
+    email VARCHAR(255),
+    periode VARCHAR(255),
+    startdag INT NOT NULL,
+    interval_dagen INT NOT NULL,
+    uur INT NOT NULL,
+    minuut INT NOT NULL,
+    laatst_verzonden DATETIME(6)
+) ENGINE = InnoDB;
 
 CREATE TABLE users (
     id BIGINT NOT NULL AUTO_INCREMENT,
