@@ -1,8 +1,6 @@
 package be.campusdetandem.preventieveiligheid.herinnering;
 
 import be.campusdetandem.preventieveiligheid.registratie.DoucheRegistratieRepository;
-import jakarta.mail.internet.AddressException;
-import jakarta.mail.internet.InternetAddress;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -122,16 +120,7 @@ public class HerinneringService {
     }
 
     private void valideer(Aanvraag a) {
-        if (a == null || a.email() == null || a.email().isBlank() || a.email().length() > 255) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Een geldig e-mailadres is verplicht.");
-        }
-        try {
-            InternetAddress adres = new InternetAddress(a.email().trim(), true);
-            adres.validate();
-            if (adres.getPersonal() != null || !adres.getAddress().contains("@")) throw new AddressException();
-        } catch (AddressException ex) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Een geldig e-mailadres is verplicht.");
-        }
+        EmailValidatie.valideer(a == null ? null : a.email());
         if ((!("WEEK".equals(a.periode()) || "MAAND".equals(a.periode())))
                 || a.startdag() == null || a.startdag() < 1
                 || a.startdag() > ("WEEK".equals(a.periode()) ? 7 : 28)

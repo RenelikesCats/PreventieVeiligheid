@@ -15,10 +15,25 @@ USE veiligheidsplatform;
 
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS audit_logs;
+DROP TABLE IF EXISTS registratie_meldingen;
+DROP TABLE IF EXISTS registratie_melding_instellingen;
 DROP TABLE IF EXISTS herinnering_instellingen;
 DROP TABLE IF EXISTS douche_registraties;
 DROP TABLE IF EXISTS users;
 SET FOREIGN_KEY_CHECKS = 1;
+
+CREATE TABLE registratie_melding_instellingen (
+    onderdeel VARCHAR(255) NOT NULL PRIMARY KEY,
+    email VARCHAR(255)
+) ENGINE = InnoDB;
+
+CREATE TABLE registratie_meldingen (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    ontvanger VARCHAR(255) NOT NULL,
+    onderwerp VARCHAR(255) NOT NULL,
+    inhoud VARCHAR(4000) NOT NULL,
+    volgende_poging DATETIME(6)
+) ENGINE = InnoDB;
 
 CREATE TABLE herinnering_instellingen (
     onderdeel VARCHAR(255) NOT NULL PRIMARY KEY,

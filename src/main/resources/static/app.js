@@ -21,6 +21,7 @@ function toonDashboard(gebruiker) {
         if (gebruiker.role === 'BEHEERDER') {
             document.getElementById('herinneringenScherm').classList.remove('hidden');
             initialiseerHerinneringen();
+            initialiseerRegistratieMeldingen();
         } else {
             window.location.replace('/dashboard.html');
         }

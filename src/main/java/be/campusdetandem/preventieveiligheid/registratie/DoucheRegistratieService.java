@@ -2,6 +2,7 @@ package be.campusdetandem.preventieveiligheid.registratie;
 
 import be.campusdetandem.preventieveiligheid.logs.AuditLog;
 import be.campusdetandem.preventieveiligheid.logs.AuditLogRepository;
+import be.campusdetandem.preventieveiligheid.melding.RegistratieMeldingService;
 import be.campusdetandem.preventieveiligheid.user.User;
 import be.campusdetandem.preventieveiligheid.user.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +27,8 @@ public class DoucheRegistratieService {
     private AuditLogRepository auditLogRepository;
     @Autowired
     private UserRepository userRepository;
+    @Autowired
+    private RegistratieMeldingService meldingService;
 
     @Transactional(readOnly = true)
     public List<RegistratieOverzicht> getRegistraties() {
@@ -42,6 +45,7 @@ public class DoucheRegistratieService {
                 .toList();
     }
 
+    @Transactional
     public DoucheRegistratie saveNieuweRegistratie(DoucheRegistratie registratie, String medewerkerNaam) {
         valideerTemperaturen(registratie);
         User medewerker = userRepository.findByNaamIgnoreCase(medewerkerNaam)
@@ -51,7 +55,9 @@ public class DoucheRegistratieService {
         if (registratie.getTemperatuurTerug().compareTo(new BigDecimal("55.0")) < 0) {
             triggerAlarm("Temperatuur TERUG is onder de 55°C!");
         }
-        return registratieRepository.save(registratie);
+        DoucheRegistratie opgeslagen = registratieRepository.save(registratie);
+        meldingService.planDoucheMelding(opgeslagen);
+        return opgeslagen;
     }
 
     @Transactional

@@ -40,3 +40,23 @@ blijven draaien om herinneringen te versturen. SMTP-acceptatie garandeert geen
 uiteindelijke aflevering. Meerdere instanties gebruiken een databasevergrendeling
 om gelijktijdige verzending te voorkomen; bij een storing tussen SMTP-acceptatie
 en het opslaan van de verzendstatus kan een dubbele e-mail voorkomen.
+
+## Meldingen bij nieuwe doucheregistraties
+
+De beheerder kan op dezelfde pagina afzonderlijk een ontvanger instellen voor
+nieuwe doucheregistraties. Dit staat los van de herinnering bij een ontbrekende
+registratie en is standaard uitgeschakeld. Voor elke nieuwe registratie van een
+medewerker wordt een e-mail ingepland met datum, medewerker en temperaturen.
+De mail gebruikt dezelfde SMTP-configuratie en hetzelfde afzenderadres.
+
+De registratie en de melding worden samen opgeslagen. De applicatie probeert
+openstaande meldingen elke minuut te versturen en probeert een mislukte melding
+na vijf minuten opnieuw, zonder andere meldingen tegen te houden;
+controleer de applicatielogs als een melding uitblijft. Na uitschakelen blijven
+eerder ingeplande meldingen in de wachtrij staan. Het ontvangstadres wordt op het
+moment van registratie vastgelegd. Na acceptatie door SMTP wordt een melding uit
+de wachtrij verwijderd. Bij een storing tussen acceptatie en het verwijderen kan
+een dubbele e-mail ontstaan. SMTP-acceptatie garandeert geen aflevering.
+De applicatie moet draaien om meldingen te versturen. Handmatig beheerde databases
+hebben de tabellen `registratie_melding_instellingen` en `registratie_meldingen`
+nodig zoals beschreven in het resetscript; voer dat script niet uit op bestaande data.
