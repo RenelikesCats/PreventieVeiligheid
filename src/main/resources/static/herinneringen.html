@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preventie en veiligheidsplatform - Herinneringen</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body data-pagina="herinneringen" class="bg-gray-100 min-h-screen">
+<nav class="bg-blue-600 text-white p-4 shadow-md">
+    <div class="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-3">
+        <h1 class="text-lg sm:text-xl font-bold">Preventie en veiligheidsplatform</h1>
+        <div id="userInfo" class="hidden w-full sm:w-auto break-words">
+            <span id="rolWeergave" class="inline-block max-w-full mr-2 font-semibold break-all"></span>
+            <button id="uitloggenKnop" type="button" class="min-h-[44px] bg-red-500 hover:bg-red-600 px-3 py-2 rounded">Uitloggen</button>
+        </div>
+    </div>
+</nav>
+<main class="max-w-6xl mx-auto p-4 mt-6">
+    <div id="sessieBericht" class="hidden mb-4 p-3 rounded bg-red-100 text-red-700" role="alert"></div>
+    <div id="herinneringenScherm" class="hidden">
+        <a href="/dashboard.html" class="inline-flex items-center min-h-[44px] mb-4 text-blue-700 hover:underline">Terug naar registraties</a>
+        <h2 class="text-2xl font-bold mb-4">E-mailherinneringen</h2>
+        <div class="bg-white p-4 sm:p-6 rounded-lg shadow-md max-w-xl">
+            <label for="herinneringOnderdeel" class="block font-bold">Registratieonderdeel</label>
+            <select id="herinneringOnderdeel" disabled class="mt-1 mb-3 block w-full min-h-[44px] p-2 border rounded"></select>
+            <p id="onderdeelUitleg" class="mb-4 text-gray-700"></p>
+            <p class="mb-4 text-gray-700">Het schema begint elke week of maand opnieuw.</p>
+            <div id="smtpBericht" class="hidden mb-4 p-3 rounded bg-yellow-100 text-yellow-800" role="alert">SMTP of het afzenderadres is niet ingesteld. Er worden nog geen e-mails verstuurd; vraag de installatiebeheerder om de mailconfiguratie in te stellen.</div>
+            <div id="herinneringBericht" class="hidden mb-4 p-3 rounded" role="alert"></div>
+            <form id="herinneringForm" class="space-y-4">
+                <div>
+                    <label for="herinneringEmail" class="block font-bold">E-mailadres beheerder</label>
+                    <input id="herinneringEmail" type="email" maxlength="255" required class="mt-1 block w-full min-h-[44px] p-2 border rounded">
+                </div>
+                <div>
+                    <label for="herinneringPeriode" class="block font-bold">Herhalen per</label>
+                    <select id="herinneringPeriode" class="mt-1 block w-full min-h-[44px] p-2 border rounded">
+                        <option value="MAAND">Maand</option>
+                        <option value="WEEK">Week</option>
+                    </select>
+                </div>
+                <div id="weekDagVak" class="hidden">
+                    <label for="weekDag" class="block font-bold">Eerste dag van de week</label>
+                    <select id="weekDag" class="mt-1 block w-full min-h-[44px] p-2 border rounded">
+                        <option value="1">Maandag</option><option value="2">Dinsdag</option><option value="3">Woensdag</option>
+                        <option value="4">Donderdag</option><option value="5">Vrijdag</option><option value="6">Zaterdag</option><option value="7">Zondag</option>
+                    </select>
+                </div>
+                <div id="maandDagVak">
+                    <label for="maandDag" class="block font-bold">Eerste dag van de maand (1–28)</label>
+                    <input id="maandDag" type="number" min="1" max="28" value="28" class="mt-1 block w-full min-h-[44px] p-2 border rounded">
+                </div>
+                <div>
+                    <label for="intervalDagen" class="block font-bold">Daarna opnieuw om de hoeveel dagen?</label>
+                    <input id="intervalDagen" type="number" min="1" max="31" required class="mt-1 block w-full min-h-[44px] p-2 border rounded">
+                    <p class="text-sm text-gray-600">Bijvoorbeeld 1 voor dagelijks, 7 voor wekelijks. Een nieuwe week of maand begint opnieuw op de gekozen eerste dag.</p>
+                </div>
+                <div>
+                    <label for="herinneringTijd" class="block font-bold">Tijdstip</label>
+                    <input id="herinneringTijd" type="time" required class="mt-1 block w-full min-h-[44px] p-2 border rounded">
+                </div>
+                <div class="flex flex-wrap gap-3">
+                    <button id="herinneringOpslaan" type="submit" disabled class="min-h-[44px] bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded">Instellingen opslaan</button>
+                    <button id="herinneringVerwijderen" type="button" disabled class="min-h-[44px] bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded">Herinnering verwijderen</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+<script src="/herinneringen.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
