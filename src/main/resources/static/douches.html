@@ -96,13 +96,17 @@
         <form id="registratieForm" class="space-y-4">
             <div>
                 <label for="tempHeen" class="block text-sm font-bold text-gray-700">Temperatuur HEEN (°C)</label>
-                <input type="number" step="0.1" id="tempHeen" required
-                       class="mt-1 block w-full min-h-[44px] p-2 text-base border border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500">
+                <select id="tempHeen" required
+                        class="mt-1 block w-full min-h-[44px] p-2 text-base border border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500">
+                    <option value="">Kies een temperatuur</option>
+                </select>
             </div>
             <div>
                 <label for="tempTerug" class="block text-sm font-bold text-gray-700">Temperatuur TERUG (°C)</label>
-                <input type="number" step="0.1" id="tempTerug" required
-                       class="mt-1 block w-full min-h-[44px] p-2 text-base border border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500">
+                <select id="tempTerug" required
+                        class="mt-1 block w-full min-h-[44px] p-2 text-base border border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500">
+                    <option value="">Kies een temperatuur</option>
+                </select>
             </div>
             <button type="submit" class="w-full min-h-[44px] bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded">
                 Registratie Opslaan

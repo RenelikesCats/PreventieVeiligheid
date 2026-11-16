@@ -84,6 +84,18 @@ async function logUit() {
 }
 
 // --- MEDEWERKER LOGICA ---
+function initialiseerTemperatuurkeuzes() {
+    for (const id of ['tempHeen', 'tempTerug']) {
+        const select = document.getElementById(id);
+        for (let temperatuur = 40; temperatuur <= 80; temperatuur++) {
+            const optie = document.createElement('option');
+            optie.value = temperatuur;
+            optie.textContent = temperatuur;
+            select.appendChild(optie);
+        }
+    }
+}
+
 async function verstuurRegistratie(e) {
     e.preventDefault();
     const heen = parseFloat(document.getElementById('tempHeen').value);
@@ -379,6 +391,7 @@ document.getElementById('uitloggenKnop').addEventListener('click', logUit);
 if (pagina === 'login') {
     document.getElementById('loginForm').addEventListener('submit', logIn);
 } else if (pagina === 'douches') {
+    initialiseerTemperatuurkeuzes();
     document.getElementById('registratieForm').addEventListener('submit', verstuurRegistratie);
     document.getElementById('verversKnop').addEventListener('click', laadRegistraties);
     document.getElementById('downloadCsvKnop').addEventListener('click', downloadRegistratiesCsv);
