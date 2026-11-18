@@ -34,7 +34,7 @@ public class SecurityConfig {
                         .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/", "/index.html", "/dashboard.html", "/douches.html", "/accounts.html",
-                                "/herinneringen.html", "/app.js", "/accounts.js", "/herinneringen.js", "/registratiemeldingen.js", "/error", "/api/auth/csrf", "/api/auth/login").permitAll()
+                                "/herinneringen.html", "/js/app.js", "/js/accounts.js", "/js/herinneringen.js", "/js/registratiemeldingen.js", "/error", "/api/auth/csrf", "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/registraties/douches").hasAuthority("BEHEERDER")
                         .requestMatchers(HttpMethod.POST, "/api/registraties/douches").hasAuthority("MEDEWERKER")
                         .requestMatchers(HttpMethod.PUT, "/api/registraties/douches/**").hasAuthority("BEHEERDER")
