@@ -4,7 +4,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/registratiemeldingen/douches")
+@RequestMapping({"/api/registratiemeldingen", "/api/registratiemeldingen/douches"})
 public class RegistratieMeldingController {
     private final RegistratieMeldingService service;
 

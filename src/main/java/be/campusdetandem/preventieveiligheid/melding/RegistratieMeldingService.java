@@ -1,7 +1,6 @@
 package be.campusdetandem.preventieveiligheid.melding;
 
 import be.campusdetandem.preventieveiligheid.herinnering.EmailValidatie;
-import be.campusdetandem.preventieveiligheid.registratie.DoucheRegistratie;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
@@ -15,11 +14,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import java.util.Optional;
 
 @Service
 public class RegistratieMeldingService {
-    private static final String DOUCHES = "douches";
+    private static final String REGISTRATIES = "registraties";
+    private static final String OUDE_DOUCHES_INSTELLING = "douches";
     private static final Logger LOG = LoggerFactory.getLogger(RegistratieMeldingService.class);
     private final RegistratieMeldingInstellingRepository instellingen;
     private final RegistratieMeldingRepository meldingen;
@@ -40,7 +40,7 @@ public class RegistratieMeldingService {
 
     @Transactional(readOnly = true)
     public Overzicht ophalen() {
-        var instelling = instellingen.findById(DOUCHES);
+        var instelling = haalInstellingOp();
         return new Overzicht(instelling.map(RegistratieMeldingInstelling::getEmail).orElse(null),
                 instelling.isPresent(), mailSender.getIfAvailable() != null && !afzender.isBlank());
     }
@@ -48,30 +48,35 @@ public class RegistratieMeldingService {
     @Transactional
     public Overzicht opslaan(Aanvraag aanvraag) {
         String email = EmailValidatie.valideer(aanvraag == null ? null : aanvraag.email());
-        var instelling = instellingen.findById(DOUCHES).orElseGet(() -> new RegistratieMeldingInstelling(DOUCHES, email));
+        var instelling = instellingen.findById(REGISTRATIES)
+                .orElseGet(() -> new RegistratieMeldingInstelling(REGISTRATIES,
+                        instellingen.findById(OUDE_DOUCHES_INSTELLING)
+                                .map(RegistratieMeldingInstelling::getEmail).orElse(email)));
         instelling.setEmail(email);
         instellingen.save(instelling);
+        instellingen.deleteById(OUDE_DOUCHES_INSTELLING);
         return new Overzicht(email, true, mailSender.getIfAvailable() != null && !afzender.isBlank());
     }
 
     @Transactional
     public void verwijderen() {
-        var instelling = instellingen.findById(DOUCHES)
+        var instelling = haalInstellingOp()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Melding niet ingesteld."));
         instellingen.delete(instelling);
+        instellingen.deleteById(OUDE_DOUCHES_INSTELLING);
     }
 
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
-    public void planDoucheMelding(DoucheRegistratie registratie) {
-        instellingen.findById(DOUCHES).ifPresent(instelling -> {
-            String tekst = "Een medewerker heeft een nieuwe doucheregistratie ingevuld.\n\n"
-                    + "Datum en tijd: " + registratie.getDatum().format(DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm")) + "\n"
-                    + "School: " + (registratie.getSchool() == null ? "Niet toegewezen" : registratie.getSchool().getNaam()) + "\n"
-                    + "Medewerker: " + registratie.getIngevuldDoor().getNaam() + "\n"
-                    + "Temperatuur HEEN: " + registratie.getTemperatuurHeen().toPlainString() + " °C\n"
-                    + "Temperatuur TERUG: " + registratie.getTemperatuurTerug().toPlainString() + " °C";
-            meldingen.save(new RegistratieMelding(instelling.getEmail(), "Nieuwe doucheregistratie", tekst));
+    public void planMelding(String onderdeel, String details) {
+        haalInstellingOp().ifPresent(instelling -> {
+            String tekst = "Er is een nieuwe registratie ingevuld.\n\n"
+                    + "Onderdeel: " + onderdeel + "\n\n" + details;
+            meldingen.save(new RegistratieMelding(instelling.getEmail(), "Nieuwe registratie", tekst));
         });
+    }
+
+    private Optional<RegistratieMeldingInstelling> haalInstellingOp() {
+        return instellingen.findById(REGISTRATIES).or(() -> instellingen.findById(OUDE_DOUCHES_INSTELLING));
     }
 
     @Transactional

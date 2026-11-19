@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const root = path.join(__dirname, '..', '..', 'main', 'resources', 'static');
 const html = fs.readFileSync(path.join(root, 'herinneringen.html'), 'utf8');
-const script = fs.readFileSync(path.join(root, 'registratiemeldingen.js'), 'utf8');
+const script = fs.readFileSync(path.join(root, 'js', 'registratiemeldingen.js'), 'utf8');
 
 function omgeving() {
     const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]));
@@ -45,9 +45,12 @@ function omgeving() {
 test('beheerder kan melding bij registratie inschakelen en uitschakelen', async () => {
     const app = omgeving();
     await new Promise(resolve => setImmediate(resolve));
+    assert.ok(app.requests.some(request => request.url === '/api/registratiemeldingen'));
+    assert.match(html, /Melding bij een nieuwe registratie/);
     assert.equal(app.element('registratieMeldingStatus').textContent, 'Uitgeschakeld');
     app.element('registratieMeldingEmail').value = 'admin@example.com';
     await app.element('registratieMeldingForm').listeners.submit({ preventDefault() {} });
+    assert.equal(app.requests.at(-1).url, '/api/registratiemeldingen');
     assert.equal(app.element('registratieMeldingStatus').textContent, 'Ingeschakeld');
     assert.equal(app.requests.at(-1).opties.headers['X-CSRF'], 'token');
     app.state.bevestigen = false;
@@ -56,6 +59,7 @@ test('beheerder kan melding bij registratie inschakelen en uitschakelen', async 
     app.state.bevestigen = true;
     await app.element('registratieMeldingVerwijderen').listeners.click();
     assert.equal(app.requests.at(-1).opties.method, 'DELETE');
+    assert.equal(app.requests.at(-1).url, '/api/registratiemeldingen');
     assert.equal(app.element('registratieMeldingStatus').textContent, 'Uitgeschakeld');
 });
 

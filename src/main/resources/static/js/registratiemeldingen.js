@@ -4,7 +4,7 @@ function initialiseerRegistratieMeldingen() {
     const opslaan = veld('registratieMeldingOpslaan');
     const verwijderen = veld('registratieMeldingVerwijderen');
     const bericht = veld('registratieMeldingBericht');
-    const url = '/api/registratiemeldingen/douches';
+    const url = '/api/registratiemeldingen';
     let ingesteld = false;
 
     function toonBericht(tekst, fout) {
@@ -49,7 +49,7 @@ function initialiseerRegistratieMeldingen() {
     });
 
     verwijderen.addEventListener('click', async () => {
-        if (!window.confirm('Melding voor nieuwe doucheregistraties uitschakelen? Reeds ingeplande e-mails worden nog verstuurd.')) return;
+        if (!window.confirm('Melding voor nieuwe registraties uitschakelen? Reeds ingeplande e-mails worden nog verstuurd.')) return;
         bezig(true);
         try {
             const csrf = await haalCsrfToken();

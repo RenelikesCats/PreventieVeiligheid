@@ -62,6 +62,8 @@ class RegistratieMeldingIntegratieTest {
         registratieService.saveNieuweRegistratie(nieuweRegistratie(), medewerker.getNaam());
         assertEquals(1, registraties.count());
         assertEquals(1, meldingen.count());
+        assertEquals("Nieuwe registratie", meldingen.findAll().getFirst().getOnderwerp());
+        assertTrue(meldingen.findAll().getFirst().getInhoud().contains("Onderdeel: Doucheregistratie"));
         doThrow(new MailSendException("tijdelijke fout")).doNothing().when(sender).send(any(SimpleMailMessage.class));
         assertTrue(meldingService.verstuurVolgende());
         assertEquals(1, meldingen.count());

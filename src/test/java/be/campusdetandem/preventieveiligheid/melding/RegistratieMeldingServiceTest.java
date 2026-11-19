@@ -1,8 +1,5 @@
 package be.campusdetandem.preventieveiligheid.melding;
 
-import be.campusdetandem.preventieveiligheid.registratie.DoucheRegistratie;
-import be.campusdetandem.preventieveiligheid.registratie.School;
-import be.campusdetandem.preventieveiligheid.user.User;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -14,8 +11,6 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -35,34 +30,37 @@ class RegistratieMeldingServiceTest {
     void start() { when(provider.getIfAvailable()).thenReturn(mail); }
 
     @Test
-    void planMeldingMetMedewerkerDatumEnTemperaturen() throws Exception {
-        when(instellingen.findById("douches")).thenReturn(Optional.of(new RegistratieMeldingInstelling("douches", "admin@example.com")));
-        User user = new User();
-        user.setNaam("medewerker");
-        DoucheRegistratie registratie = new DoucheRegistratie();
-        registratie.setSchool(School.HET_DROOMSCHIP);
-        registratie.setIngevuldDoor(user);
-        registratie.setDatum(LocalDateTime.of(2026, 11, 16, 15, 5));
-        registratie.setTemperatuurHeen(new BigDecimal("60"));
-        registratie.setTemperatuurTerug(new BigDecimal("55"));
-        service.planDoucheMelding(registratie);
+    void planMeldingHeeftGeneriekOnderwerpEnOnderdeelDetails() throws Exception {
+        when(instellingen.findById("registraties")).thenReturn(Optional.of(new RegistratieMeldingInstelling("registraties", "admin@example.com")));
+        service.planMelding("Koelkastregistratie", "Temperatuur: 4 °C");
         ArgumentCaptor<RegistratieMelding> melding = ArgumentCaptor.forClass(RegistratieMelding.class);
         verify(meldingen).save(melding.capture());
         assertEquals("admin@example.com", melding.getValue().getOntvanger());
-        assertTrue(melding.getValue().getInhoud().contains("medewerker"));
-        assertTrue(melding.getValue().getInhoud().contains("School: Het Droomschip"));
-        assertTrue(melding.getValue().getInhoud().contains("16-11-2026 15:05"));
-        assertTrue(melding.getValue().getInhoud().contains("HEEN: 60"));
-        assertTrue(melding.getValue().getInhoud().contains("TERUG: 55"));
-        assertEquals(Propagation.MANDATORY, RegistratieMeldingService.class.getMethod("planDoucheMelding", DoucheRegistratie.class)
+        assertEquals("Nieuwe registratie", melding.getValue().getOnderwerp());
+        assertTrue(melding.getValue().getInhoud().contains("Er is een nieuwe registratie ingevuld."));
+        assertTrue(melding.getValue().getInhoud().contains("Onderdeel: Koelkastregistratie"));
+        assertTrue(melding.getValue().getInhoud().contains("Temperatuur: 4 °C"));
+        assertEquals(Propagation.MANDATORY, RegistratieMeldingService.class.getMethod("planMelding", String.class, String.class)
                 .getAnnotation(Transactional.class).propagation());
         verifyNoInteractions(mail);
     }
 
     @Test
+    void bestaandeDouchesInstellingWerktVoorGeneriekeMeldingen() {
+        when(instellingen.findById("registraties")).thenReturn(Optional.empty());
+        when(instellingen.findById("douches"))
+                .thenReturn(Optional.of(new RegistratieMeldingInstelling("douches", "admin@example.com")));
+        service.planMelding("Doucheregistratie", "School: KA");
+        ArgumentCaptor<RegistratieMelding> melding = ArgumentCaptor.forClass(RegistratieMelding.class);
+        verify(meldingen).save(melding.capture());
+        assertEquals("admin@example.com", melding.getValue().getOntvanger());
+    }
+
+    @Test
     void geenIngesteldeOntvangerPlantGeenMelding() {
+        when(instellingen.findById("registraties")).thenReturn(Optional.empty());
         when(instellingen.findById("douches")).thenReturn(Optional.empty());
-        service.planDoucheMelding(new DoucheRegistratie());
+        service.planMelding("Doucheregistratie", "Details");
         verifyNoInteractions(meldingen, mail);
     }
 

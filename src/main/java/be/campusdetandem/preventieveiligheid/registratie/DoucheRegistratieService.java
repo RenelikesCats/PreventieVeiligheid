@@ -13,6 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -69,7 +70,12 @@ public class DoucheRegistratieService {
             triggerAlarm("Temperatuur TERUG is onder de 55°C!");
         }
         DoucheRegistratie opgeslagen = registratieRepository.save(registratie);
-        meldingService.planDoucheMelding(opgeslagen);
+        String details = "Datum en tijd: " + opgeslagen.getDatum().format(DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm")) + "\n"
+                + "School: " + opgeslagen.getSchool().getNaam() + "\n"
+                + "Medewerker: " + opgeslagen.getIngevuldDoor().getNaam() + "\n"
+                + "Temperatuur HEEN: " + opgeslagen.getTemperatuurHeen().toPlainString() + " °C\n"
+                + "Temperatuur TERUG: " + opgeslagen.getTemperatuurTerug().toPlainString() + " °C";
+        meldingService.planMelding("Doucheregistratie", details);
         return opgeslagen;
     }
 
