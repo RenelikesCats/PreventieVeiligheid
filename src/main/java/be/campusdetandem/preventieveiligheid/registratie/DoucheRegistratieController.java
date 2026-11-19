@@ -14,8 +14,15 @@ public class DoucheRegistratieController {
     @Autowired
     private DoucheRegistratieService service;
     @GetMapping
-    public List<DoucheRegistratieService.RegistratieOverzicht> getAllRegistraties() {
-        return service.getRegistraties();
+    public List<DoucheRegistratieService.RegistratieOverzicht> getRegistraties(@RequestParam String school) {
+        if ("NIET_TOEGEWEZEN".equals(school)) {
+            return service.getRegistratiesVoorSchool(null);
+        }
+        try {
+            return service.getRegistratiesVoorSchool(School.valueOf(school));
+        } catch (IllegalArgumentException ex) {
+            throw new org.springframework.web.server.ResponseStatusException(HttpStatus.BAD_REQUEST, "Ongeldige school.");
+        }
     }
 
     @PostMapping

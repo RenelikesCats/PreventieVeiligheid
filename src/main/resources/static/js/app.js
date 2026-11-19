@@ -1,6 +1,28 @@
 const API_URL = '/api/registraties/douches';
 const pagina = document.body.dataset.pagina;
 let bewerkId = null;
+const scholen = {
+    KA: 'KA',
+    HET_DROOMSCHIP: 'Het Droomschip',
+    BS_DE_TANDEM: 'BS De Tandem'
+};
+const nietToegewezen = 'NIET_TOEGEWEZEN';
+const gekozenSchool = new URLSearchParams(window.location.search).get('school');
+
+function schoolNaam(school) {
+    return school === nietToegewezen || school == null ? 'Niet toegewezen' : scholen[school];
+}
+
+function werkSchoolKeuzeBij() {
+    const school = document.getElementById('schoolKeuze').value;
+    const onderdelen = document.getElementById('registratieOnderdelen');
+    if (Object.hasOwn(scholen, school) || school === nietToegewezen) {
+        document.getElementById('doucheLink').href = `/douches.html?school=${encodeURIComponent(school)}`;
+        onderdelen.classList.remove('hidden');
+    } else {
+        onderdelen.classList.add('hidden');
+    }
+}
 
 function toonDashboard(gebruiker) {
     document.getElementById('userInfo').classList.remove('hidden');
@@ -9,7 +31,15 @@ function toonDashboard(gebruiker) {
         document.getElementById('overzichtScherm').classList.remove('hidden');
         if (gebruiker.role === 'BEHEERDER') {
             document.getElementById('accountBeheerLink').classList.remove('hidden');
+            const optie = document.createElement('option');
+            optie.value = nietToegewezen;
+            optie.textContent = 'Oude registraties zonder school';
+            document.getElementById('schoolKeuze').appendChild(optie);
         }
+        if (Object.hasOwn(scholen, gekozenSchool) || (gebruiker.role === 'BEHEERDER' && gekozenSchool === nietToegewezen)) {
+            document.getElementById('schoolKeuze').value = gekozenSchool;
+        }
+        werkSchoolKeuzeBij();
     } else if (pagina === 'accounts') {
         if (gebruiker.role === 'BEHEERDER') {
             document.getElementById('accountScherm').classList.remove('hidden');
@@ -26,9 +56,18 @@ function toonDashboard(gebruiker) {
             window.location.replace('/dashboard.html');
         }
     } else if (pagina === 'douches') {
+        if (!Object.hasOwn(scholen, gekozenSchool) && !(gebruiker.role === 'BEHEERDER' && gekozenSchool === nietToegewezen)) {
+            window.location.replace('/dashboard.html');
+            return;
+        }
+        document.querySelectorAll('a[href="/dashboard.html"]').forEach(link => {
+            link.href = `/dashboard.html?school=${encodeURIComponent(gekozenSchool)}`;
+        });
         if (gebruiker.role === 'MEDEWERKER') {
+            document.getElementById('medewerkerSchool').textContent = `School: ${schoolNaam(gekozenSchool)}`;
             document.getElementById('medewerkerScherm').classList.remove('hidden');
         } else if (gebruiker.role === 'BEHEERDER') {
+            document.getElementById('beheerderSchool').textContent = `School: ${schoolNaam(gekozenSchool)}`;
             document.getElementById('beheerderScherm').classList.remove('hidden');
             laadRegistraties();
         }
@@ -111,6 +150,7 @@ async function verstuurRegistratie(e) {
     const berichtDiv = document.getElementById('formBericht');
 
     const payload = {
+        school: gekozenSchool,
         temperatuurHeen: heen,
         temperatuurTerug: terug
     };
@@ -152,14 +192,14 @@ function csvVeld(waarde) {
 
 function maakRegistratiesCsv(registraties) {
     const rijen = [[
-        'Registratie ID', 'Datum en tijd', 'Temperatuur HEEN (°C)', 'Temperatuur TERUG (°C)',
+        'Registratie ID', 'School', 'Datum en tijd', 'Temperatuur HEEN (°C)', 'Temperatuur TERUG (°C)',
         'Medewerker ID', 'Geregistreerd door', 'Gewijzigd door', 'Gewijzigd op', 'Wijziging'
     ]];
     for (const registratie of registraties) {
         const wijzigingen = registratie.wijzigingen.length ? registratie.wijzigingen : [null];
         for (const wijziging of wijzigingen) {
             rijen.push([
-                registratie.id, registratie.datum.replace('T', ' '),
+                registratie.id, schoolNaam(registratie.school), registratie.datum.replace('T', ' '),
                 registratie.temperatuurHeen, registratie.temperatuurTerug,
                 registratie.ingevuldDoor?.id, registratie.ingevuldDoor?.naam,
                 wijziging?.aangepastDoor, wijziging?.aangepastOp.replace('T', ' '), wijziging?.details
@@ -175,7 +215,7 @@ async function downloadRegistratiesCsv() {
     bericht.classList.add('hidden');
     knop.disabled = true;
     try {
-        const response = await fetch(API_URL);
+        const response = await fetch(`${API_URL}?school=${encodeURIComponent(gekozenSchool)}`);
         if (!response.ok) {
             throw new Error(`Download mislukt (HTTP ${response.status}).`);
         }
@@ -185,7 +225,7 @@ async function downloadRegistratiesCsv() {
         try {
             const link = document.createElement('a');
             link.href = url;
-            link.download = 'doucheregistraties.csv';
+            link.download = `doucheregistraties-${gekozenSchool}.csv`;
             document.body.appendChild(link);
             try {
                 link.click();
@@ -209,7 +249,7 @@ async function laadRegistraties() {
     tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-gray-500">Laden...</td></tr>';
 
     try {
-        const response = await fetch(API_URL);
+        const response = await fetch(`${API_URL}?school=${encodeURIComponent(gekozenSchool)}`);
         if (!response.ok) {
             throw new Error(`Ophalen mislukt (HTTP ${response.status}).`);
         }
@@ -322,6 +362,7 @@ function sluitHistoriek() {
 
 function bewerkRegistratie(registratie) {
     bewerkId = registratie.id;
+    document.getElementById('bewerkSchool').value = registratie.school || '';
     document.getElementById('bewerkTempHeen').value = registratie.temperatuurHeen;
     document.getElementById('bewerkTempTerug').value = registratie.temperatuurTerug;
     document.getElementById('bewerkBericht').classList.add('hidden');
@@ -353,6 +394,7 @@ async function slaBewerkingOp(event) {
                 [csrf.headerName]: csrf.token
             },
             body: JSON.stringify({
+                school: document.getElementById('bewerkSchool').value,
                 temperatuurHeen: parseFloat(document.getElementById('bewerkTempHeen').value),
                 temperatuurTerug: parseFloat(document.getElementById('bewerkTempTerug').value)
             })
@@ -400,6 +442,8 @@ async function herstelSessie() {
 document.getElementById('uitloggenKnop').addEventListener('click', logUit);
 if (pagina === 'login') {
     document.getElementById('loginForm').addEventListener('submit', logIn);
+} else if (pagina === 'dashboard') {
+    document.getElementById('schoolKeuze').addEventListener('change', werkSchoolKeuzeBij);
 } else if (pagina === 'douches') {
     initialiseerTemperatuurkeuzes();
     document.getElementById('registratieForm').addEventListener('submit', verstuurRegistratie);

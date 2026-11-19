@@ -3,6 +3,7 @@ package be.campusdetandem.preventieveiligheid.melding;
 import be.campusdetandem.preventieveiligheid.registratie.DoucheRegistratie;
 import be.campusdetandem.preventieveiligheid.registratie.DoucheRegistratieRepository;
 import be.campusdetandem.preventieveiligheid.registratie.DoucheRegistratieService;
+import be.campusdetandem.preventieveiligheid.registratie.School;
 import be.campusdetandem.preventieveiligheid.user.Role;
 import be.campusdetandem.preventieveiligheid.user.User;
 import be.campusdetandem.preventieveiligheid.user.UserRepository;
@@ -74,6 +75,7 @@ class RegistratieMeldingIntegratieTest {
 
     private DoucheRegistratie nieuweRegistratie() {
         DoucheRegistratie registratie = new DoucheRegistratie();
+        registratie.setSchool(School.KA);
         registratie.setTemperatuurHeen(new BigDecimal("60"));
         registratie.setTemperatuurTerug(new BigDecimal("55"));
         return registratie;

@@ -66,6 +66,7 @@ public class RegistratieMeldingService {
         instellingen.findById(DOUCHES).ifPresent(instelling -> {
             String tekst = "Een medewerker heeft een nieuwe doucheregistratie ingevuld.\n\n"
                     + "Datum en tijd: " + registratie.getDatum().format(DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm")) + "\n"
+                    + "School: " + (registratie.getSchool() == null ? "Niet toegewezen" : registratie.getSchool().getNaam()) + "\n"
                     + "Medewerker: " + registratie.getIngevuldDoor().getNaam() + "\n"
                     + "Temperatuur HEEN: " + registratie.getTemperatuurHeen().toPlainString() + " °C\n"
                     + "Temperatuur TERUG: " + registratie.getTemperatuurTerug().toPlainString() + " °C";

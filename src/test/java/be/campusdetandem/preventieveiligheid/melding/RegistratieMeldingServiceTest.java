@@ -1,6 +1,7 @@
 package be.campusdetandem.preventieveiligheid.melding;
 
 import be.campusdetandem.preventieveiligheid.registratie.DoucheRegistratie;
+import be.campusdetandem.preventieveiligheid.registratie.School;
 import be.campusdetandem.preventieveiligheid.user.User;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,6 +40,7 @@ class RegistratieMeldingServiceTest {
         User user = new User();
         user.setNaam("medewerker");
         DoucheRegistratie registratie = new DoucheRegistratie();
+        registratie.setSchool(School.HET_DROOMSCHIP);
         registratie.setIngevuldDoor(user);
         registratie.setDatum(LocalDateTime.of(2026, 11, 16, 15, 5));
         registratie.setTemperatuurHeen(new BigDecimal("60"));
@@ -48,6 +50,7 @@ class RegistratieMeldingServiceTest {
         verify(meldingen).save(melding.capture());
         assertEquals("admin@example.com", melding.getValue().getOntvanger());
         assertTrue(melding.getValue().getInhoud().contains("medewerker"));
+        assertTrue(melding.getValue().getInhoud().contains("School: Het Droomschip"));
         assertTrue(melding.getValue().getInhoud().contains("16-11-2026 15:05"));
         assertTrue(melding.getValue().getInhoud().contains("HEEN: 60"));
         assertTrue(melding.getValue().getInhoud().contains("TERUG: 55"));

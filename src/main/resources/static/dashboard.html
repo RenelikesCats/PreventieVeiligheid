@@ -24,12 +24,19 @@
     <!-- OVERZICHT REGISTRATIES -->
     <div id="overzichtScherm" class="hidden">
         <h2 class="text-2xl font-bold mb-2">Registraties</h2>
-        <p class="text-gray-600 mb-6">Kies een om verder te gaan.</p>
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <a href="/douches.html"
+        <p class="text-gray-600 mb-4">Kies eerst een school om de registratieonderdelen te bekijken.</p>
+        <label for="schoolKeuze" class="block text-sm font-bold text-gray-700">School</label>
+        <select id="schoolKeuze" class="mt-1 mb-6 block w-full max-w-md min-h-[44px] p-2 border border-gray-300 rounded">
+            <option value="">Kies een school</option>
+            <option value="KA">KA</option>
+            <option value="HET_DROOMSCHIP">Het Droomschip</option>
+            <option value="BS_DE_TANDEM">BS De Tandem</option>
+        </select>
+        <div id="registratieOnderdelen" class="hidden grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <a id="doucheLink" href="/douches.html"
                     class="block bg-white p-6 rounded-lg shadow-md text-left hover:shadow-lg focus:ring-2 focus:ring-blue-500">
                 <span class="block text-lg font-bold text-blue-700">Doucheregistratie</span>
-                <span class="block mt-2 text-sm text-gray-600">Bekijk alle temperatuur doucheregistraties</span>
+                <span class="block mt-2 text-sm text-gray-600">Temperatuurregistraties voor de gekozen school</span>
             </a>
         </div>
         <div id="accountBeheerLink" class="hidden mt-8">

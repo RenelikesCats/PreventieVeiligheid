@@ -9,5 +9,6 @@ import java.time.LocalDateTime;
 @Repository
 public interface DoucheRegistratieRepository extends JpaRepository<DoucheRegistratie, Long> {
     List<DoucheRegistratie> findAllByOrderByDatumDesc();
+    List<DoucheRegistratie> findBySchoolOrderByDatumDesc(School school);
     boolean existsByDatumGreaterThanEqualAndDatumLessThan(LocalDateTime begin, LocalDateTime einde);
 }

@@ -1,5 +1,27 @@
 # Preventie en veiligheid
 
+## Registraties per school
+
+Kies op het dashboard eerst **KA**, **Het Droomschip** of **BS De Tandem**.
+De doucheregistratie, het beheeroverzicht en de CSV-download gebruiken die school.
+De beheerder kan bij het bewerken een registratie aan een andere school toewijzen;
+de wijziging wordt in de historiek bijgehouden. Accounts en e-mailinstellingen
+blijven centraal en gebruikers hebben toegang tot alle scholen.
+
+Bestaande registraties krijgen niet automatisch een school. De beheerder vindt
+ze via **Oude registraties zonder school** en kan ze daar stuk voor stuk bewerken
+en toewijzen. Met `spring.jpa.hibernate.ddl-auto=update` wordt de kolom
+automatisch toegevoegd. Bij handmatig schemabeheer voeg je deze toe zonder
+gegevens te verwijderen:
+
+```sql
+ALTER TABLE douche_registraties ADD COLUMN school VARCHAR(255) NULL;
+CREATE INDEX idx_douche_registraties_school_datum ON douche_registraties (school, datum);
+```
+
+De toegestane schoolcodes zijn `KA`, `HET_DROOMSCHIP` en `BS_DE_TANDEM`.
+Voer het resetscript niet uit om een bestaande database te migreren.
+
 ## E-mailherinneringen voor registraties
 
 Stel voor de draaiende applicatie `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`,
@@ -35,7 +57,10 @@ hun eigen controle op ontbrekende registraties en verwerking door de planner;
 alleen een keuze toevoegen activeert nog geen herinneringen.
 De controle gebruikt de lokale tijd en tijdzone van de server en kijkt elke
 vijf minuten of er in de huidige kalendermaand een registratie bestaat,
-ongeacht wie die heeft ingevuld. Het schema herbegint iedere week of maand;
+ongeacht wie die heeft ingevuld of voor welke school. Eén registratie voor
+om het even welke school (ook een oude registratie zonder school) voorkomt dus
+de centrale herinnering; er is geen afzonderlijke herinnering per school.
+Het schema herbegint iedere week of maand;
 gemiste momenten worden bij een volgende controle binnen die periode ingehaald.
 Bij een verzendfout wordt die gelogd en opnieuw geprobeerd. De applicatie moet
 blijven draaien om herinneringen te versturen. SMTP-acceptatie garandeert geen
@@ -48,7 +73,7 @@ en het opslaan van de verzendstatus kan een dubbele e-mail voorkomen.
 De beheerder kan op dezelfde pagina afzonderlijk een ontvanger instellen voor
 nieuwe doucheregistraties. Dit staat los van de herinnering bij een ontbrekende
 registratie en is standaard uitgeschakeld. Voor elke nieuwe registratie van een
-medewerker wordt een e-mail ingepland met datum, medewerker en temperaturen.
+medewerker wordt een e-mail ingepland met school, datum, medewerker en temperaturen.
 De mail gebruikt dezelfde SMTP-configuratie en hetzelfde afzenderadres.
 
 De registratie en de melding worden samen opgeslagen. De applicatie probeert

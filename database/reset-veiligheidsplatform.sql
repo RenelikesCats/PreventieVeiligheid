@@ -58,11 +58,13 @@ CREATE TABLE users (
 CREATE TABLE douche_registraties (
     id BIGINT NOT NULL AUTO_INCREMENT,
     datum DATETIME(6) NOT NULL,
+    school VARCHAR(255),
     temperatuur_heen DECIMAL(5, 2) NOT NULL,
     temperatuur_terug DECIMAL(5, 2) NOT NULL,
     ingevuld_door BIGINT NOT NULL,
     PRIMARY KEY (id),
     KEY idx_douche_registraties_datum (datum),
+    KEY idx_douche_registraties_school_datum (school, datum),
     KEY idx_douche_registraties_ingevuld_door (ingevuld_door),
     CONSTRAINT fk_douche_registraties_ingevuld_door
         FOREIGN KEY (ingevuld_door) REFERENCES users (id)

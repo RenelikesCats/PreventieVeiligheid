@@ -37,7 +37,7 @@ public class HerinneringService {
     public record Overzicht(HerinneringInstelling instelling, boolean mailGeconfigureerd, boolean ingesteld) {}
 
     private static final List<Onderdeel> ONDERDELEN = List.of(new Onderdeel(DOUCHES, "Doucheregistratie",
-            "Een herinnering wordt alleen verstuurd als er deze kalendermaand nog geen doucheregistratie is."));
+            "Een centrale herinnering wordt alleen verstuurd als er deze kalendermaand voor geen enkele school een doucheregistratie is."));
 
     public List<Onderdeel> onderdelen() {
         return ONDERDELEN;

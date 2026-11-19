@@ -20,6 +20,9 @@ public class DoucheRegistratie {
     @Column(name = "temperatuur_terug")
     private BigDecimal temperatuurTerug;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "school")
+    private School school;
 
     @ManyToOne
     @JoinColumn(name = "ingevuld_door")
@@ -36,6 +39,9 @@ public class DoucheRegistratie {
 
     public BigDecimal getTemperatuurTerug() { return temperatuurTerug; }
     public void setTemperatuurTerug(BigDecimal temperatuurTerug) { this.temperatuurTerug = temperatuurTerug; }
+
+    public School getSchool() { return school; }
+    public void setSchool(School school) { this.school = school; }
 
     public User getIngevuldDoor() { return ingevuldDoor; }
     public void setIngevuldDoor(User ingevuldDoor) { this.ingevuldDoor = ingevuldDoor; }
