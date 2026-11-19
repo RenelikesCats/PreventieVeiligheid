@@ -4,19 +4,18 @@ let bewerkId = null;
 const scholen = {
     KA: 'KA',
     HET_DROOMSCHIP: 'Het Droomschip',
-    BS_DE_TANDEM: 'BS De Tandem'
+    BS_DE_TANDEM: 'BS De Tandem',
 };
-const nietToegewezen = 'NIET_TOEGEWEZEN';
 const gekozenSchool = new URLSearchParams(window.location.search).get('school');
 
 function schoolNaam(school) {
-    return school === nietToegewezen || school == null ? 'Niet toegewezen' : scholen[school];
+    return scholen[school];
 }
 
 function werkSchoolKeuzeBij() {
     const school = document.getElementById('schoolKeuze').value;
     const onderdelen = document.getElementById('registratieOnderdelen');
-    if (Object.hasOwn(scholen, school) || school === nietToegewezen) {
+    if (Object.hasOwn(scholen, school)) {
         document.getElementById('doucheLink').href = `/douches.html?school=${encodeURIComponent(school)}`;
         onderdelen.classList.remove('hidden');
     } else {
@@ -31,12 +30,8 @@ function toonDashboard(gebruiker) {
         document.getElementById('overzichtScherm').classList.remove('hidden');
         if (gebruiker.role === 'BEHEERDER') {
             document.getElementById('accountBeheerLink').classList.remove('hidden');
-            const optie = document.createElement('option');
-            optie.value = nietToegewezen;
-            optie.textContent = 'Oude registraties zonder school';
-            document.getElementById('schoolKeuze').appendChild(optie);
         }
-        if (Object.hasOwn(scholen, gekozenSchool) || (gebruiker.role === 'BEHEERDER' && gekozenSchool === nietToegewezen)) {
+        if (Object.hasOwn(scholen, gekozenSchool)) {
             document.getElementById('schoolKeuze').value = gekozenSchool;
         }
         werkSchoolKeuzeBij();
@@ -56,7 +51,7 @@ function toonDashboard(gebruiker) {
             window.location.replace('/dashboard.html');
         }
     } else if (pagina === 'douches') {
-        if (!Object.hasOwn(scholen, gekozenSchool) && !(gebruiker.role === 'BEHEERDER' && gekozenSchool === nietToegewezen)) {
+        if (!Object.hasOwn(scholen, gekozenSchool)) {
             window.location.replace('/dashboard.html');
             return;
         }

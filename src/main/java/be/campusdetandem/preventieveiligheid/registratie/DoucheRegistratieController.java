@@ -15,9 +15,6 @@ public class DoucheRegistratieController {
     private DoucheRegistratieService service;
     @GetMapping
     public List<DoucheRegistratieService.RegistratieOverzicht> getRegistraties(@RequestParam String school) {
-        if ("NIET_TOEGEWEZEN".equals(school)) {
-            return service.getRegistratiesVoorSchool(null);
-        }
         try {
             return service.getRegistratiesVoorSchool(School.valueOf(school));
         } catch (IllegalArgumentException ex) {

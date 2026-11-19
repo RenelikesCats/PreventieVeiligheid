@@ -76,11 +76,14 @@ public class DoucheRegistratieService {
     @Transactional
     public DoucheRegistratie updateRegistratie(Long id, DoucheRegistratie nieuweData, String beheerderNaam) {
         valideerTemperaturen(nieuweData);
+        if (nieuweData.getSchool() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Een school is verplicht.");
+        }
         DoucheRegistratie bestaand = registratieRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Registratie niet gevonden."));
         User beheerder = userRepository.findByNaamIgnoreCase(beheerderNaam)
                 .orElseThrow(() -> new IllegalStateException("De ingelogde beheerder bestaat niet meer."));
-        School nieuweSchool = nieuweData.getSchool() != null ? nieuweData.getSchool() : bestaand.getSchool();
+        School nieuweSchool = nieuweData.getSchool();
 
         String logDetails = String.format("Aangepast van HEEN:%s TERUG:%s school:%s naar HEEN:%s TERUG:%s school:%s",
                 bestaand.getTemperatuurHeen(), bestaand.getTemperatuurTerug(),
