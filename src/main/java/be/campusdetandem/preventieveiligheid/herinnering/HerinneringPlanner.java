@@ -9,14 +9,14 @@ import java.time.LocalDateTime;
 @Component
 public class HerinneringPlanner {
     private static final Logger LOG = LoggerFactory.getLogger(HerinneringPlanner.class);
-    private final HerinneringService service;
+    private final HerinneringService herinneringService;
 
-    public HerinneringPlanner(HerinneringService service) { this.service = service; }
+    public HerinneringPlanner(HerinneringService herinneringService) { this.herinneringService = herinneringService; }
 
     @Scheduled(fixedDelayString = "${app.herinneringen.controle-interval-ms:300000}")
     public void controleer() {
         try {
-            service.controleerEnVerstuur(LocalDateTime.now());
+            herinneringService.controleerEnVerstuur(LocalDateTime.now());
         } catch (RuntimeException ex) {
             LOG.error("Herinnering voor doucheregistratie kon niet worden verwerkt; de volgende controle probeert opnieuw.", ex);
         }

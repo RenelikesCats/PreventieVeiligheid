@@ -16,6 +16,7 @@ public class RegistratieMeldingInstelling {
         this.onderdeel = onderdeel;
         this.email = email;
     }
+    public String getOnderdeel() { return onderdeel; }
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
 }

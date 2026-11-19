@@ -5,7 +5,6 @@ import be.campusdetandem.preventieveiligheid.logs.AuditLogRepository;
 import be.campusdetandem.preventieveiligheid.melding.RegistratieMeldingService;
 import be.campusdetandem.preventieveiligheid.user.User;
 import be.campusdetandem.preventieveiligheid.user.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,14 +21,23 @@ import java.util.Map;
 @Service
 public class DoucheRegistratieService {
 
-    @Autowired
-    private DoucheRegistratieRepository registratieRepository;
-    @Autowired
-    private AuditLogRepository auditLogRepository;
-    @Autowired
-    private UserRepository userRepository;
-    @Autowired
-    private RegistratieMeldingService meldingService;
+    private static final DateTimeFormatter MELDING_DATUM_FORMAT =
+            DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
+
+    private final DoucheRegistratieRepository registratieRepository;
+    private final AuditLogRepository auditLogRepository;
+    private final UserRepository userRepository;
+    private final RegistratieMeldingService meldingService;
+
+    public DoucheRegistratieService(DoucheRegistratieRepository registratieRepository,
+                                   AuditLogRepository auditLogRepository,
+                                   UserRepository userRepository,
+                                   RegistratieMeldingService meldingService) {
+        this.registratieRepository = registratieRepository;
+        this.auditLogRepository = auditLogRepository;
+        this.userRepository = userRepository;
+        this.meldingService = meldingService;
+    }
 
     @Transactional(readOnly = true)
     public List<RegistratieOverzicht> getRegistraties() {
@@ -70,13 +78,16 @@ public class DoucheRegistratieService {
             triggerAlarm("Temperatuur TERUG is onder de 55°C!");
         }
         DoucheRegistratie opgeslagen = registratieRepository.save(registratie);
-        String details = "Datum en tijd: " + opgeslagen.getDatum().format(DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm")) + "\n"
-                + "School: " + opgeslagen.getSchool().getNaam() + "\n"
-                + "Medewerker: " + opgeslagen.getIngevuldDoor().getNaam() + "\n"
-                + "Temperatuur HEEN: " + opgeslagen.getTemperatuurHeen().toPlainString() + " °C\n"
-                + "Temperatuur TERUG: " + opgeslagen.getTemperatuurTerug().toPlainString() + " °C";
-        meldingService.planMelding("Doucheregistratie", details);
+        meldingService.planMelding("Doucheregistratie", maakMeldingDetails(opgeslagen));
         return opgeslagen;
+    }
+
+    private String maakMeldingDetails(DoucheRegistratie registratie) {
+        return "Datum en tijd: " + registratie.getDatum().format(MELDING_DATUM_FORMAT) + "\n"
+                + "School: " + registratie.getSchool().getNaam() + "\n"
+                + "Medewerker: " + registratie.getIngevuldDoor().getNaam() + "\n"
+                + "Temperatuur HEEN: " + registratie.getTemperatuurHeen().toPlainString() + " °C\n"
+                + "Temperatuur TERUG: " + registratie.getTemperatuurTerug().toPlainString() + " °C";
     }
 
     @Transactional

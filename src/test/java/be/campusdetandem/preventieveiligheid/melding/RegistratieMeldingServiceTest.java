@@ -99,4 +99,20 @@ class RegistratieMeldingServiceTest {
         service.verwijderen();
         verify(instellingen).delete(any());
     }
+
+    @Test
+    void oudeDouchesInstellingWordtGemigreerdBijOpslaan() {
+        when(instellingen.findById("registraties")).thenReturn(Optional.empty());
+        when(instellingen.findById("douches"))
+                .thenReturn(Optional.of(new RegistratieMeldingInstelling("douches", "oud@example.com")));
+
+        service.opslaan(new RegistratieMeldingService.Aanvraag("nieuw@example.com"));
+
+        ArgumentCaptor<RegistratieMeldingInstelling> instelling =
+                ArgumentCaptor.forClass(RegistratieMeldingInstelling.class);
+        verify(instellingen).save(instelling.capture());
+        assertEquals("registraties", instelling.getValue().getOnderdeel());
+        assertEquals("nieuw@example.com", instelling.getValue().getEmail());
+        verify(instellingen).deleteById("douches");
+    }
 }
