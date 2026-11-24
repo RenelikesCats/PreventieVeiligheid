@@ -20,76 +20,98 @@
     <div id="sessieBericht" class="hidden mb-4 p-3 rounded bg-red-100 text-red-700" role="alert"></div>
     <div id="herinneringenScherm" class="hidden">
         <a href="/dashboard.html" class="inline-flex items-center min-h-[44px] mb-4 text-blue-700 hover:underline">Terug naar registraties</a>
-        <h2 class="text-2xl font-bold mb-4">E-mailmeldingen en herinneringen</h2>
-        <section aria-labelledby="registratieMeldingTitel" class="mb-8 bg-white p-4 sm:p-6 rounded-lg shadow-md max-w-xl">
-            <h3 id="registratieMeldingTitel" class="text-xl font-bold mb-3">Melding bij een nieuwe registratie</h3>
-            <p class="mb-3 text-gray-700">Ontvang een e-mail telkens wanneer een medewerker een registratie invult. Deze instelling staat los van de herinnering bij een ontbrekende registratie.</p>
-            <p id="registratieMeldingStatus" class="mb-3 font-semibold" role="status">Instelling laden...</p>
-            <div id="registratieMeldingBericht" class="hidden mb-3 p-3 rounded" role="alert"></div>
-            <form id="registratieMeldingForm" class="space-y-3">
-                <label for="registratieMeldingEmail" class="block font-bold">E-mailadres ontvanger</label>
-                <input id="registratieMeldingEmail" type="email" maxlength="255" required class="block w-full min-h-[44px] p-2 border rounded">
-                <div class="flex flex-wrap gap-3">
-                    <button id="registratieMeldingOpslaan" type="submit" disabled class="min-h-[44px] bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded">Melding inschakelen of wijzigen</button>
-                    <button id="registratieMeldingVerwijderen" type="button" disabled class="min-h-[44px] bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded">Melding uitschakelen</button>
-                </div>
-            </form>
+        <h2 class="text-2xl font-bold mb-2">E-mailmeldingen en herinneringen</h2>
+        <p class="mb-6 text-gray-700">Er zijn twee aparte soorten e-mails. Stel ze hieronder onafhankelijk van elkaar in, elk met een eigen ontvanger.</p>
+
+        <section aria-labelledby="registratieMeldingTitel" class="mb-8 bg-white p-4 sm:p-6 rounded-lg shadow-md border-l-4 border-blue-600">
+            <details>
+                <summary class="cursor-pointer min-h-[44px] text-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
+                    <h3 id="registratieMeldingTitel" class="inline text-xl font-bold">Melding bij een nieuwe registratie</h3>
+                </summary>
+                <p class="mb-4 text-gray-700">Ontvang een e-mail wanneer een medewerker een nieuwe doucheregistratie invult. Dit is geen herinnering voor ontbrekende registraties.</p>
+                <p id="registratieMeldingStatus" class="mb-3 font-semibold" role="status">Instelling laden...</p>
+                <div id="registratieMeldingBericht" class="hidden mb-3 p-3 rounded" role="alert"></div>
+                <form id="registratieMeldingForm" class="hidden space-y-3 max-w-xl">
+                    <div id="registratieMeldingOntvanger" class="hidden">
+                        <p class="font-bold">E-mailadres voor meldingen</p>
+                        <p id="registratieMeldingEmailTekst" class="break-words text-gray-700"></p>
+                    </div>
+                    <div id="registratieMeldingEmailVeld">
+                        <label for="registratieMeldingEmail" class="block font-bold">E-mailadres voor meldingen</label>
+                        <input id="registratieMeldingEmail" type="email" maxlength="255" required class="block w-full min-h-[44px] p-2 border rounded">
+                    </div>
+                    <div class="flex flex-wrap gap-3">
+                        <button id="registratieMeldingWijzigen" type="button" disabled class="hidden min-h-[44px] bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded">Wijzigen</button>
+                        <button id="registratieMeldingOpslaan" type="submit" disabled class="min-h-[44px] bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded">Melding inschakelen</button>
+                        <button id="registratieMeldingAnnuleren" type="button" disabled class="hidden min-h-[44px] bg-gray-200 hover:bg-gray-300 py-2 px-4 rounded">Annuleren</button>
+                        <button id="registratieMeldingVerwijderen" type="button" disabled class="min-h-[44px] bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded">Melding uitschakelen</button>
+                    </div>
+                </form>
+            </details>
         </section>
-        <h3 class="text-xl font-bold mb-3">Herinneringen bij ontbrekende registraties</h3>
-        <p class="mb-4 text-gray-700">Bekijk per registratie welke herinneringen zijn ingesteld. Een ingestelde herinnering wordt alleen verstuurd wanneer aan de voorwaarden is voldaan.</p>
-        <div id="smtpBericht" class="hidden mb-4 p-3 rounded bg-yellow-100 text-yellow-800" role="alert">SMTP of het afzenderadres is niet ingesteld. Er worden nog geen e-mails verstuurd; vraag de installatiebeheerder om de mailconfiguratie in te stellen.</div>
-        <div id="herinneringBericht" class="hidden mb-4 p-3 rounded" role="alert"></div>
-        <section aria-labelledby="overzichtTitel" class="mb-8">
-            <h3 id="overzichtTitel" class="text-xl font-bold mb-3">Overzicht per registratie</h3>
-            <p id="overzichtStatus" class="mb-3 text-gray-600" role="status">Herinneringen laden...</p>
-            <ul id="herinneringOverzicht" class="grid gap-4 md:grid-cols-2" aria-label="Herinneringen per registratie"></ul>
-            <button id="herinneringToevoegen" type="button" disabled aria-controls="herinneringInstellingen" aria-expanded="false"
-                    class="mt-4 min-h-[44px] bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded">Herinnering toevoegen</button>
-            <p id="herinneringToevoegenStatus" class="mt-2 text-sm text-gray-700" role="status" tabindex="-1"></p>
-        </section>
-        <section id="herinneringInstellingen" aria-labelledby="instellingenTitel" class="hidden bg-white p-4 sm:p-6 rounded-lg shadow-md max-w-xl">
-            <h3 id="instellingenTitel" class="text-xl font-bold mb-4">Herinnering toevoegen</h3>
-            <label for="herinneringOnderdeel" class="block font-bold">Registratieonderdeel</label>
-            <select id="herinneringOnderdeel" disabled class="mt-1 mb-3 block w-full min-h-[44px] p-2 border rounded"></select>
-            <p id="onderdeelUitleg" class="mb-4 text-gray-700"></p>
-            <p class="mb-4 text-gray-700">Het schema begint elke week of maand opnieuw.</p>
-            <form id="herinneringForm" class="space-y-4">
-                <div>
-                    <label for="herinneringEmail" class="block font-bold">E-mailadres beheerder</label>
-                    <input id="herinneringEmail" type="email" maxlength="255" required class="mt-1 block w-full min-h-[44px] p-2 border rounded">
-                </div>
-                <div>
-                    <label for="herinneringPeriode" class="block font-bold">Herhalen per</label>
-                    <select id="herinneringPeriode" class="mt-1 block w-full min-h-[44px] p-2 border rounded">
-                        <option value="MAAND">Maand</option>
-                        <option value="WEEK">Week</option>
-                    </select>
-                </div>
-                <div id="weekDagVak" class="hidden">
-                    <label for="weekDag" class="block font-bold">Eerste dag van de week</label>
-                    <select id="weekDag" class="mt-1 block w-full min-h-[44px] p-2 border rounded">
-                        <option value="1">Maandag</option><option value="2">Dinsdag</option><option value="3">Woensdag</option>
-                        <option value="4">Donderdag</option><option value="5">Vrijdag</option><option value="6">Zaterdag</option><option value="7">Zondag</option>
-                    </select>
-                </div>
-                <div id="maandDagVak">
-                    <label for="maandDag" class="block font-bold">Eerste dag van de maand (1–28)</label>
-                    <input id="maandDag" type="number" min="1" max="28" value="28" class="mt-1 block w-full min-h-[44px] p-2 border rounded">
-                </div>
-                <div>
-                    <label for="intervalDagen" class="block font-bold">Daarna opnieuw om de hoeveel dagen?</label>
-                    <input id="intervalDagen" type="number" min="1" max="31" required class="mt-1 block w-full min-h-[44px] p-2 border rounded">
-                    <p class="text-sm text-gray-600">Bijvoorbeeld 1 voor dagelijks, 7 voor wekelijks. Een nieuwe week of maand begint opnieuw op de gekozen eerste dag.</p>
-                </div>
-                <div>
-                    <label for="herinneringTijd" class="block font-bold">Tijdstip</label>
-                    <input id="herinneringTijd" type="time" required class="mt-1 block w-full min-h-[44px] p-2 border rounded">
-                </div>
-                <div class="flex flex-wrap gap-3 mt-4">
-                    <button id="herinneringOpslaan" type="submit" disabled class="min-h-[44px] bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded">Instellingen opslaan</button>
-                    <button id="herinneringAnnuleren" type="button" class="min-h-[44px] bg-gray-200 hover:bg-gray-300 py-2 px-4 rounded">Annuleren</button>
-                </div>
-            </form>
+        <section aria-labelledby="herinneringenTitel" class="bg-blue-50 p-4 sm:p-6 rounded-lg border-l-4 border-indigo-600">
+            <details>
+                <summary class="cursor-pointer min-h-[44px] text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700">
+                    <h3 id="herinneringenTitel" class="inline text-xl font-bold">Herinneringen bij ontbrekende registraties</h3>
+                </summary>
+                <p class="mb-4 text-gray-700">Stel per registratieonderdeel een ontvanger en schema in. Een herinnering wordt alleen verstuurd wanneer een registratie ontbreekt en aan de voorwaarden van dat onderdeel is voldaan.</p>
+                <p class="mb-4 text-gray-700">Deze herinneringen staan los van de melding bij een nieuwe registratie hierboven. In- of uitschakelen van de ene verandert de andere niet.</p>
+                <div id="smtpBericht" class="hidden mb-4 p-3 rounded bg-yellow-100 text-yellow-800" role="alert">SMTP of het afzenderadres is niet ingesteld. Er worden nog geen e-mails verstuurd; vraag de installatiebeheerder om de mailconfiguratie in te stellen.</div>
+                <div id="herinneringBericht" class="hidden mb-4 p-3 rounded" role="alert"></div>
+                <section aria-labelledby="overzichtTitel" class="mb-8">
+                    <h4 id="overzichtTitel" class="text-lg font-bold mb-1">Herinneringen per registratieonderdeel</h4>
+                    <p class="mb-3 text-gray-700">Bekijk, bewerk of verwijder de herinnering van een afzonderlijk onderdeel.</p>
+                    <p id="overzichtStatus" class="mb-3 text-gray-600" role="status">Herinneringen laden...</p>
+                    <ul id="herinneringOverzicht" class="grid gap-4 md:grid-cols-2" aria-label="Herinneringen per registratie"></ul>
+                    <button id="herinneringToevoegen" type="button" disabled aria-controls="herinneringInstellingen" aria-expanded="false"
+                            class="mt-4 min-h-[44px] bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded">Herinnering toevoegen</button>
+                    <p id="herinneringToevoegenStatus" class="mt-2 text-sm text-gray-700" role="status" tabindex="-1"></p>
+                </section>
+                <section id="herinneringInstellingen" aria-labelledby="instellingenTitel" class="hidden bg-white p-4 sm:p-6 rounded-lg shadow-md max-w-xl">
+                    <h4 id="instellingenTitel" class="text-lg font-bold mb-4">Herinnering toevoegen</h4>
+                    <label for="herinneringOnderdeel" class="block font-bold">Registratieonderdeel</label>
+                    <select id="herinneringOnderdeel" disabled class="mt-1 mb-3 block w-full min-h-[44px] p-2 border rounded"></select>
+                    <p id="onderdeelUitleg" class="mb-4 text-gray-700"></p>
+                    <p class="mb-4 text-gray-700">Het schema begint elke week of maand opnieuw.</p>
+                    <form id="herinneringForm" class="space-y-4">
+                        <div>
+                            <label for="herinneringEmail" class="block font-bold">E-mailadres voor deze herinnering</label>
+                            <input id="herinneringEmail" type="email" maxlength="255" required class="mt-1 block w-full min-h-[44px] p-2 border rounded">
+                        </div>
+                        <div>
+                            <label for="herinneringPeriode" class="block font-bold">Herhalen per</label>
+                            <select id="herinneringPeriode" class="mt-1 block w-full min-h-[44px] p-2 border rounded">
+                                <option value="MAAND">Maand</option>
+                                <option value="WEEK">Week</option>
+                            </select>
+                        </div>
+                        <div id="weekDagVak" class="hidden">
+                            <label for="weekDag" class="block font-bold">Eerste dag van de week</label>
+                            <select id="weekDag" class="mt-1 block w-full min-h-[44px] p-2 border rounded">
+                                <option value="1">Maandag</option><option value="2">Dinsdag</option><option value="3">Woensdag</option>
+                                <option value="4">Donderdag</option><option value="5">Vrijdag</option><option value="6">Zaterdag</option><option value="7">Zondag</option>
+                            </select>
+                        </div>
+                        <div id="maandDagVak">
+                            <label for="maandDag" class="block font-bold">Eerste dag van de maand (1–28)</label>
+                            <input id="maandDag" type="number" min="1" max="28" value="28" class="mt-1 block w-full min-h-[44px] p-2 border rounded">
+                        </div>
+                        <div>
+                            <label for="intervalDagen" class="block font-bold">Daarna opnieuw om de hoeveel dagen?</label>
+                            <input id="intervalDagen" type="number" min="1" max="31" required class="mt-1 block w-full min-h-[44px] p-2 border rounded">
+                            <p class="text-sm text-gray-600">Bijvoorbeeld 1 voor dagelijks, 7 voor wekelijks. Een nieuwe week of maand begint opnieuw op de gekozen eerste dag.</p>
+                        </div>
+                        <div>
+                            <label for="herinneringTijd" class="block font-bold">Tijdstip</label>
+                            <input id="herinneringTijd" type="time" required class="mt-1 block w-full min-h-[44px] p-2 border rounded">
+                        </div>
+                        <div class="flex flex-wrap gap-3 mt-4">
+                            <button id="herinneringOpslaan" type="submit" disabled class="min-h-[44px] bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded">Instellingen opslaan</button>
+                            <button id="herinneringAnnuleren" type="button" class="min-h-[44px] bg-gray-200 hover:bg-gray-300 py-2 px-4 rounded">Annuleren</button>
+                        </div>
+                    </form>
+                </section>
+            </details>
         </section>
     </div>
 </main>

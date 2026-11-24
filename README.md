@@ -41,7 +41,7 @@ Bij een installatie die schemawijzigingen handmatig beheert, maak je de tabel
 `herinnering_instellingen` aan volgens `database/reset-veiligheidsplatform.sql`;
 voer het resetscript niet uit op een database waarvan de gegevens behouden moeten blijven.
 
-De beheerder kiest onder **E-mailherinneringen** een beschikbaar registratieonderdeel
+De beheerder kiest onder **E-mailmeldingen en herinneringen** een beschikbaar registratieonderdeel
 en stelt het ontvangstadres en schema ervoor in. Momenteel is alleen de
 doucheregistratie beschikbaar. Het overzicht toont per onderdeel of een herinnering
 is ingesteld, met de ontvanger, het schema en knoppen om te bewerken of te verwijderen.
@@ -70,9 +70,14 @@ en het opslaan van de verzendstatus kan een dubbele e-mail voorkomen.
 
 ## Meldingen bij nieuwe doucheregistraties
 
-De beheerder kan op dezelfde pagina afzonderlijk een ontvanger instellen voor
-nieuwe doucheregistraties. Dit staat los van de herinnering bij een ontbrekende
-registratie en is standaard uitgeschakeld. Voor elke nieuwe registratie van een
+De beheerder kan op dezelfde pagina onder **Melding bij een nieuwe registratie**
+afzonderlijk een ontvanger instellen voor nieuwe doucheregistraties. Dit staat los
+van de herinnering bij een ontbrekende registratie: beide instellingen hebben een
+eigen ontvanger en kunnen onafhankelijk worden in- of uitgeschakeld. De melding is
+standaard uitgeschakeld. De twee onderdelen op de pagina kunnen worden open- en
+dichtgeklapt; herinneringen bij ontbrekende registraties zijn eerst ingeklapt.
+Bij een ingeschakelde melding staat het adres als tekst; via **Wijzigen** kan het
+worden aangepast. Voor elke nieuwe registratie van een
 medewerker wordt een e-mail ingepland met school, datum, medewerker en temperaturen.
 De mail gebruikt dezelfde SMTP-configuratie en hetzelfde afzenderadres.
 

@@ -92,7 +92,7 @@ function initialiseerHerinneringen() {
             const data = overzichten.get(item.id);
             const kaart = document.createElement('li');
             kaart.className = 'bg-white p-4 sm:p-5 rounded-lg shadow-md break-words';
-            const titel = tekstElement('h4', item.naam, 'text-lg font-bold');
+            const titel = tekstElement('h5', item.naam, 'text-lg font-bold');
             kaart.appendChild(titel);
             if (!data) {
                 fouten++;
