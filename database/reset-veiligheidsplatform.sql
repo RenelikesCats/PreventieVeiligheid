@@ -1,12 +1,6 @@
 -- WAARSCHUWING: dit script verwijdert alle bestaande registraties en auditlogs.
 -- Voer dit alleen uit wanneer je de database volledig opnieuw wilt initialiseren.
 --
--- Lokale startaccounts:
--- Medewerker: david / DavidDouches!26
--- Medewerker: rene / ReneDouches!26
--- Beheerder:  beheerder / Beheerder!26
--- Deze wachtwoorden zijn alleen bedoeld voor lokaal gebruik.
-
 CREATE DATABASE IF NOT EXISTS veiligheidsplatform
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_0900_ai_ci;
@@ -84,8 +78,3 @@ CREATE TABLE audit_logs (
     CONSTRAINT fk_audit_logs_aangepast_door
         FOREIGN KEY (aangepast_door) REFERENCES users (id)
 ) ENGINE = InnoDB;
-
-INSERT INTO users (id, naam, `role`, password_hash) VALUES
-    (1, 'david', 'MEDEWERKER', '$2a$10$raxE/wefrKOFnk8eBhDNzuZ0PN5jtUgPy5lAGph9zWE1kxCLgggzK'),
-    (2, 'rene', 'MEDEWERKER', '$2a$10$u8CINBs1KkAwD.b0GSCPE.2ZCSVyjziYeqiDKYSvC1b4ytHg3lcBu'),
-    (3, 'beheerder', 'BEHEERDER', '$2a$10$1.UoZUizlwHfdfKm6Uhvje4zSIDI4PSvhT/ujlR.z77Qts8Mc2OXq');

@@ -1,5 +1,66 @@
 # Preventie en veiligheid
 
+## Omgevingsvariabelen vóór het starten
+
+Stel de volgende variabelen in voor het proces waarmee je de applicatie start.
+Gebruik eigen waarden; zet echte wachtwoorden nooit in de broncode of in Git.
+
+### Database
+
+Zorg dat MySQL draait en dat de database en gebruiker bestaan.
+
+| Variabele | Waarde |
+|---|---|
+| `SPRING_DATASOURCE_PASSWORD` | Het wachtwoord van de MySQL-gebruiker. |
+| `SPRING_DATASOURCE_USERNAME` | De MySQL-gebruiker. Optioneel: standaard `root`. |
+| `SPRING_DATASOURCE_URL` | De JDBC-URL van de database. Optioneel: standaard `jdbc:mysql://localhost/veiligheidsplatform`. |
+
+### Startaccounts bij een nieuwe database
+
+Het resetscript maakt geen accounts aan. Voor de eerste start met een lege
+database stel je voor elk gewenst startaccount een eigen, sterk wachtwoord in:
+
+| Variabele | Account |
+|---|---|
+| `APP_BOOTSTRAP_MANAGER_PASSWORD` | `beheerder` |
+| `APP_BOOTSTRAP_EMPLOYEE_DAVID_PASSWORD` | `david` |
+| `APP_BOOTSTRAP_EMPLOYEE_RENE_PASSWORD` | `rene` |
+
+Stel minstens het beheerderswachtwoord in om als beheerder te kunnen inloggen.
+De medewerkerswachtwoorden zijn optioneel; accounts zonder ingesteld wachtwoord
+worden niet aangemaakt. Een opgegeven wachtwoord moet minstens 8 tekens lang zijn.
+Stel de gewenste startaccounts samen in bij de eerste start: zodra er accounts
+met een wachtwoord bestaan, worden ontbrekende startaccounts niet automatisch
+bijgemaakt. Een beheerder kan daarna medewerkers aanmaken via accountbeheer.
+
+Deze variabelen wijzigen geen bestaande wachtwoorden. Wijzig eerder gebruikte of
+uitgelekte wachtwoorden afzonderlijk via accountbeheer. Zie ook
+`database/useraccounts.md`.
+
+### Optioneel: e-mail
+
+Alleen nodig voor herinneringen en meldingen per e-mail:
+
+| Variabele | Waarde |
+|---|---|
+| `SPRING_MAIL_HOST` | De SMTP-server van de mailprovider. |
+| `SPRING_MAIL_PORT` | De SMTP-poort van de mailprovider. |
+| `SPRING_MAIL_USERNAME` | De SMTP-gebruikersnaam, indien authenticatie nodig is. |
+| `SPRING_MAIL_PASSWORD` | Het SMTP-wachtwoord of app-wachtwoord, indien authenticatie nodig is. |
+| `APP_HERINNERINGEN_AFZENDER` | Het afzenderadres voor herinneringen en meldingen. |
+
+Zonder mailconfiguratie kan de applicatie wel starten, maar worden er geen
+e-mails verstuurd. Authenticatie en STARTTLS staan standaard ingeschakeld in
+`application.properties`; pas die instellingen aan de mailprovider aan.
+
+### Instellen in IntelliJ IDEA
+
+1. Open **Run → Edit Configurations** en selecteer de Spring Boot-configuratie.
+2. Voeg bij **Environment variables** de benodigde variabelen hierboven toe,
+   elk met de waarde voor jouw omgeving.
+3. Sla de configuratie op en start de applicatie opnieuw. Controleer bij problemen
+   de applicatielogs en de MySQL- en SMTP-instellingen.
+
 ## Registraties per school
 
 Kies op het dashboard eerst **KA**, **Het Droomschip** of **BS De Tandem**.
@@ -24,18 +85,8 @@ Voer het resetscript niet uit om een bestaande database te migreren.
 
 ## E-mailherinneringen voor registraties
 
-Stel voor de draaiende applicatie `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`,
-`SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` en `APP_HERINNERINGEN_AFZENDER`
-in via de omgeving. Configureer indien nodig SMTP-authenticatie en STARTTLS,
-volgens de vereisten van de mailprovider, bijvoorbeeld met de volgende
-applicatie-eigenschappen:
-
-```properties
-spring.mail.properties[mail.smtp.auth]=true
-spring.mail.properties[mail.smtp.starttls.enable]=true
-```
-
-Bewaar wachtwoorden niet in de broncode. De bestaande database wordt met
+Stel de optionele e-mailvariabelen hierboven in voordat je herinneringen gebruikt.
+De bestaande database wordt met
 `spring.jpa.hibernate.ddl-auto=update` uitgebreid met de instellingentabel.
 Bij een installatie die schemawijzigingen handmatig beheert, maak je de tabel
 `herinnering_instellingen` aan volgens `database/reset-veiligheidsplatform.sql`;
