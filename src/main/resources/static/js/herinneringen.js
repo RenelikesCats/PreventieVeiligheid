@@ -90,6 +90,7 @@ function initialiseerHerinneringen() {
         let fouten = 0;
         for (const item of onderdelen) {
             const data = overzichten.get(item.id);
+            if (data?.ingesteld === false) continue;
             const kaart = document.createElement('li');
             kaart.className = 'bg-white p-4 sm:p-5 rounded-lg shadow-md break-words';
             const titel = tekstElement('h5', item.naam, 'text-lg font-bold');
@@ -128,7 +129,7 @@ function initialiseerHerinneringen() {
             lijst.appendChild(kaart);
         }
         veld('overzichtStatus').textContent = laden ? 'Herinneringen laden...' :
-            `${aantal} ${aantal === 1 ? 'herinnering ingesteld' : 'herinneringen ingesteld'}.${fouten ? ` Voor ${fouten} ${fouten === 1 ? 'registratie kon de status' : 'registraties konden de statussen'} niet worden opgehaald.` : ''}`;
+            (aantal || fouten ? `${aantal} ${aantal === 1 ? 'herinnering ingesteld' : 'herinneringen ingesteld'}.${fouten ? ` Voor ${fouten} ${fouten === 1 ? 'registratie kon de status' : 'registraties konden de statussen'} niet worden opgehaald.` : ''}` : '');
     }
 
     async function aanvraag(url, opties) {
