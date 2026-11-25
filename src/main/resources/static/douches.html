@@ -192,9 +192,11 @@
 
 <dialog id="historiekDialog" aria-labelledby="historiekTitel"
         class="rounded-lg shadow-xl p-4 sm:p-6 w-[calc(100%-2rem)] max-w-2xl max-h-[80vh] overflow-y-auto break-words backdrop:bg-black/50">
-    <h2 id="historiekTitel" class="text-xl font-bold mb-4">Historiek doucheregistratie</h2>
-    <p id="historiekRegistratie" class="mb-4 text-sm text-gray-600"></p>
-    <ul id="historiekLijst" class="space-y-4"></ul>
+    <h2 id="historiekTitel" class="text-xl font-bold text-gray-900">Historiek doucheregistratie</h2>
+    <p id="historiekRegistratie" class="mt-3 mb-5 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900"></p>
+    <h3 class="mb-1 font-bold text-gray-900">Wijzigingen</h3>
+    <p class="mb-3 text-sm text-gray-600">De meest recente wijziging staat bovenaan.</p>
+    <ol id="historiekLijst" class="space-y-3" aria-label="Wijzigingen, nieuwste eerst"></ol>
     <button id="historiekSluitenKnop" type="button" class="mt-6 w-full sm:w-auto min-h-[44px] bg-gray-200 hover:bg-gray-300 py-2 px-4 rounded" autofocus>
         Sluiten
     </button>

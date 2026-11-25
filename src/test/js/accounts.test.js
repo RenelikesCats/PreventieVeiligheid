@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const root = path.join(__dirname, '..', '..', 'main', 'resources', 'static');
 const html = fs.readFileSync(path.join(root, 'accounts.html'), 'utf8');
-const script = fs.readFileSync(path.join(root, 'accounts.js'), 'utf8');
+const script = fs.readFileSync(path.join(root, 'js', 'accounts.js'), 'utf8');
 
 function maakOmgeving() {
     const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]));
@@ -31,6 +31,7 @@ function maakOmgeving() {
             appendChild(item) { this.children.push(item); },
             replaceChildren() { this.children = []; },
             addEventListener(type, fn) { this.listeners[type] = fn; },
+            setAttribute(name, value) { this[name] = value; },
             focus() { this.focused = true; },
             reset() { element('accountNaam').value = ''; element('accountWachtwoord').value = ''; }
         };
@@ -71,6 +72,7 @@ test('beheerder kan medewerker aanmaken, bewerken en verwijderen', async () => {
     const lijst = app.element('accountLijst');
     assert.equal(lijst.children[0].children[2].children.length, 1);
     assert.equal(lijst.children[1].children[0].textContent, '<medewerker>');
+    app.element('accountToevoegen').listeners.click();
     app.element('accountNaam').value = 'nieuwe medewerker';
     app.element('accountWachtwoord').value = 'wachtwoord123';
     await app.element('accountForm').listeners.submit({ preventDefault() {} });
@@ -95,6 +97,28 @@ test('beheerder kan medewerker aanmaken, bewerken en verwijderen', async () => {
     await lijst.children[2].children[2].children[1].listeners.click();
     assert.equal(app.requests.find(r => r.options.method === 'DELETE').url, '/api/users/3');
     assert.equal(lijst.children.length, 2);
+});
+
+test('aanmaken is standaard verborgen en annuleren sluit het formulier', async () => {
+    const app = maakOmgeving();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.match(html, /id="accountFormulierVak" class="hidden /);
+    assert.equal(app.element('accountFormulierVak').classList.contains('hidden'), true);
+    assert.equal(app.element('accountToevoegen')['aria-expanded'], 'false');
+    app.element('accountToevoegen').listeners.click();
+    assert.equal(app.element('accountFormulierVak').classList.contains('hidden'), false);
+    assert.equal(app.element('accountToevoegen')['aria-expanded'], 'true');
+    assert.equal(app.element('accountNaam').focused, true);
+    app.element('accountAnnuleren').listeners.click();
+    assert.equal(app.element('accountFormulierVak').classList.contains('hidden'), true);
+    assert.equal(app.element('accountToevoegen').focused, true);
+    app.element('accountLijst').children[1].children[2].children[0].listeners.click();
+    assert.equal(app.element('accountFormulierVak').classList.contains('hidden'), false);
+    assert.equal(app.element('accountFormTitel').textContent, 'Account bewerken');
+    app.element('accountToevoegen').listeners.click();
+    assert.equal(app.element('accountFormTitel').textContent, 'Medewerker aanmaken');
+    assert.equal(app.element('accountNaam').value, '');
+    assert.equal(app.element('accountWachtwoord').required, true);
 });
 
 test('fout bij opslaan blijft zichtbaar en eigen wijziging leidt naar login', async () => {

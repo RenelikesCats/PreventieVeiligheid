@@ -167,9 +167,13 @@ async function laadRegistraties() {
                 `;
             const wijzigingCel = tr.children[3];
             const medewerker = document.createElement('span');
-            medewerker.textContent = reg.ingevuldDoor?.naam || 'Onbekende medewerker';
+            medewerker.textContent = `Geregistreerd door: ${reg.ingevuldDoor?.naam || 'onbekende medewerker'}`;
             wijzigingCel.appendChild(medewerker);
             if (reg.wijzigingen.length > 0) {
+                const laatsteWijziging = document.createElement('span');
+                laatsteWijziging.className = 'block';
+                laatsteWijziging.textContent = `Laatst bijgewerkt door: ${reg.wijzigingen[0].aangepastDoor}`;
+                wijzigingCel.appendChild(laatsteWijziging);
                 const knop = document.createElement('button');
                 knop.type = 'button';
                 knop.className = 'block min-h-[44px] text-blue-600 hover:text-blue-900 underline';
@@ -228,13 +232,18 @@ function toonHistoriek(registratie) {
     lijst.replaceChildren();
     registratie.wijzigingen.forEach(wijziging => {
         const regel = document.createElement('li');
-        regel.className = 'border-l-4 border-blue-500 pl-3 break-words';
+        regel.className = 'rounded-lg border border-gray-200 border-l-4 border-l-indigo-600 bg-gray-50 p-4 break-words';
         const titel = document.createElement('p');
-        titel.className = 'font-semibold';
-        titel.textContent = `${wijziging.aangepastDoor} - ${new Date(wijziging.aangepastOp).toLocaleString('nl-BE')}`;
+        titel.className = 'font-semibold text-indigo-900';
+        titel.textContent = `Bijgewerkt door: ${wijziging.aangepastDoor}`;
+        const datum = document.createElement('p');
+        datum.className = 'mt-1 text-sm text-gray-600';
+        datum.textContent = `Datum en tijd: ${new Date(wijziging.aangepastOp).toLocaleString('nl-BE')}`;
         const details = document.createElement('p');
+        details.className = 'mt-3 whitespace-pre-wrap text-sm text-gray-900';
         details.textContent = wijziging.details;
         regel.appendChild(titel);
+        regel.appendChild(datum);
         regel.appendChild(details);
         lijst.appendChild(regel);
     });
