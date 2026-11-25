@@ -6,6 +6,8 @@ function initialiseerAccountbeheer(huidigeGebruiker) {
     const lijst = document.getElementById('accountLijst');
     const opslaan = document.getElementById('accountOpslaan');
     const annuleren = document.getElementById('accountAnnuleren');
+    const toevoegen = document.getElementById('accountToevoegen');
+    const formulierVak = document.getElementById('accountFormulierVak');
     let bewerktAccount = null;
 
     function melding(tekst, fout = false) {
@@ -19,7 +21,14 @@ function initialiseerAccountbeheer(huidigeGebruiker) {
         wachtwoord.required = true;
         document.getElementById('accountFormTitel').textContent = 'Medewerker aanmaken';
         opslaan.textContent = 'Account aanmaken';
-        annuleren.classList.add('hidden');
+        formulierVak.classList.add('hidden');
+        toevoegen.setAttribute('aria-expanded', 'false');
+    }
+
+    function openFormulier() {
+        formulierVak.classList.remove('hidden');
+        toevoegen.setAttribute('aria-expanded', 'true');
+        naam.focus();
     }
 
     async function aanvraag(url, opties) {
@@ -67,9 +76,8 @@ function initialiseerAccountbeheer(huidigeGebruiker) {
                 wachtwoord.required = false;
                 document.getElementById('accountFormTitel').textContent = 'Account bewerken';
                 opslaan.textContent = 'Wijzigingen opslaan';
-                annuleren.classList.remove('hidden');
                 bericht.classList.add('hidden');
-                naam.focus();
+                openFormulier();
             });
             acties.appendChild(bewerken);
             if (account.role !== 'BEHEERDER') {
@@ -137,7 +145,15 @@ function initialiseerAccountbeheer(huidigeGebruiker) {
     naam.addEventListener('input', () => {
         wachtwoord.required = !bewerktAccount || naam.value.trim() !== bewerktAccount.naam;
     });
-    annuleren.addEventListener('click', resetFormulier);
+    toevoegen.addEventListener('click', () => {
+        resetFormulier();
+        bericht.classList.add('hidden');
+        openFormulier();
+    });
+    annuleren.addEventListener('click', () => {
+        resetFormulier();
+        toevoegen.focus();
+    });
     resetFormulier();
     laadAccounts().catch(error => {
         melding(error.message || 'Accounts ophalen is niet gelukt.', true);

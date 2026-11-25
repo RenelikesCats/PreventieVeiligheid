@@ -24,7 +24,9 @@
         <p class="mb-4 text-gray-700">Nieuwe accounts zijn medewerkers. Verwijderde medewerkers kunnen niet meer inloggen. Hun registraties en historiek blijven bewaard. Hun gebruikersnaam blijft gereserveerd.</p>
         <div id="accountBericht" class="hidden mb-4 p-3 rounded" role="alert"></div>
         <ul id="accountLijst" class="grid gap-3 sm:grid-cols-2" aria-label="Gebruikersaccounts"></ul>
-        <div class="mt-6 bg-white p-4 sm:p-6 rounded-lg shadow-md max-w-xl">
+        <button id="accountToevoegen" type="button" aria-controls="accountFormulierVak" aria-expanded="false"
+                class="mt-6 min-h-[44px] bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded">+ Medewerker aanmaken</button>
+        <div id="accountFormulierVak" class="hidden mt-6 bg-white p-4 sm:p-6 rounded-lg shadow-md max-w-xl">
             <h3 id="accountFormTitel" class="text-xl font-bold mb-4">Medewerker aanmaken</h3>
             <form id="accountForm" class="space-y-4">
                 <div>
@@ -38,7 +40,7 @@
                 </div>
                 <div class="flex flex-col sm:flex-row gap-3">
                     <button id="accountOpslaan" type="submit" class="min-h-[44px] bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded">Account aanmaken</button>
-                    <button id="accountAnnuleren" type="button" class="hidden min-h-[44px] bg-gray-200 hover:bg-gray-300 py-2 px-4 rounded">Annuleren</button>
+                    <button id="accountAnnuleren" type="button" class="min-h-[44px] bg-gray-200 hover:bg-gray-300 py-2 px-4 rounded">Annuleren</button>
                 </div>
             </form>
         </div>

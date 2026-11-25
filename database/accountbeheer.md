@@ -4,6 +4,9 @@ Een aangemelde beheerder vindt **Gebruikersaccounts beheren** op het dashboard.
 Daar kunnen medewerkers worden aangemaakt, hun gebruikersnaam of wachtwoord worden
 gewijzigd en accounts worden verwijderd. Nieuwe accounts zijn altijd medewerkers;
 het bestaande beheerdersaccount kan worden aangepast, maar niet worden verwijderd.
+Het formulier voor een nieuw account is standaard verborgen en opent via
+**Medewerker aanmaken**. Via **Bewerken** bij een account opent hetzelfde formulier
+voor die gebruiker; **Annuleren** sluit het formulier.
 
 Een wachtwoord moet minstens 8 tekens en maximaal 72 UTF-8 bytes bevatten.
 Laat het wachtwoord leeg bij het bewerken om het bestaande wachtwoord te behouden.

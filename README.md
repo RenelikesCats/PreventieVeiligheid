@@ -65,6 +65,8 @@ e-mails verstuurd. Authenticatie en STARTTLS staan standaard ingeschakeld in
 
 Kies op het dashboard eerst **KA**, **Het Droomschip** of **BS De Tandem**.
 De doucheregistratie, het beheeroverzicht en de CSV-download gebruiken die school.
+Op de pagina voor doucheregistratie kun je ook rechtstreeks een andere school
+kiezen; het formulier en het overzicht worden dan voor die school geopend.
 De beheerder kan bij het bewerken een registratie aan een andere school toewijzen;
 de wijziging wordt in de historiek bijgehouden. Accounts en e-mailinstellingen
 blijven centraal en gebruikers hebben toegang tot alle scholen.

@@ -1,6 +1,23 @@
 const API_URL = '/api/registraties/douches';
 let bewerkId = null;
 
+function wisselDoucheSchool() {
+    const keuze = document.getElementById('doucheSchoolKeuze');
+    const school = keuze.value;
+    if (school === gekozenSchool) return;
+    if (!Object.hasOwn(scholen, school)) {
+        keuze.value = gekozenSchool;
+        return;
+    }
+    const nietOpgeslagen = document.getElementById('tempHeen').value ||
+        document.getElementById('tempTerug').value || bewerkId !== null;
+    if (nietOpgeslagen && !window.confirm('Van school wisselen? Niet-opgeslagen wijzigingen gaan verloren.')) {
+        keuze.value = gekozenSchool;
+        return;
+    }
+    window.location.assign(`/douches.html?school=${encodeURIComponent(school)}`);
+}
+
 // --- MEDEWERKER LOGICA ---
 function initialiseerTemperatuurkeuzes() {
     for (const id of ['tempHeen', 'tempTerug']) {
@@ -285,6 +302,7 @@ async function slaBewerkingOp(event) {
 }
 
 if (document.body.dataset.pagina === 'douches') {
+    document.getElementById('doucheSchoolKeuze').addEventListener('change', wisselDoucheSchool);
     initialiseerTemperatuurkeuzes();
     document.getElementById('registratieForm').addEventListener('submit', verstuurRegistratie);
     document.getElementById('verversKnop').addEventListener('click', laadRegistraties);

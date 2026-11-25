@@ -56,6 +56,8 @@ function toonDashboard(gebruiker) {
         document.querySelectorAll('a[href="/dashboard.html"]').forEach(link => {
             link.href = `/dashboard.html?school=${encodeURIComponent(gekozenSchool)}`;
         });
+        document.getElementById('doucheSchoolKeuze').value = gekozenSchool;
+        document.getElementById('doucheSchoolKeuzeVak').classList.remove('hidden');
         if (gebruiker.role === 'MEDEWERKER') {
             document.getElementById('medewerkerSchool').textContent = `School: ${schoolNaam(gekozenSchool)}`;
             document.getElementById('medewerkerScherm').classList.remove('hidden');
