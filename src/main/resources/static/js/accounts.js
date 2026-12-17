@@ -1,6 +1,8 @@
 function initialiseerAccountbeheer(huidigeGebruiker) {
     const form = document.getElementById('accountForm');
     const naam = document.getElementById('accountNaam');
+    const rol = document.getElementById('accountRol');
+    const rolVak = document.getElementById('accountRolVak');
     const wachtwoord = document.getElementById('accountWachtwoord');
     const bericht = document.getElementById('accountBericht');
     const lijst = document.getElementById('accountLijst');
@@ -18,8 +20,10 @@ function initialiseerAccountbeheer(huidigeGebruiker) {
     function resetFormulier() {
         bewerktAccount = null;
         form.reset();
+        rol.value = 'MEDEWERKER';
+        rolVak.classList.remove('hidden');
         wachtwoord.required = true;
-        document.getElementById('accountFormTitel').textContent = 'Medewerker aanmaken';
+        document.getElementById('accountFormTitel').textContent = 'Gebruiker aanmaken';
         opslaan.textContent = 'Account aanmaken';
         formulierVak.classList.add('hidden');
         toevoegen.setAttribute('aria-expanded', 'false');
@@ -72,6 +76,8 @@ function initialiseerAccountbeheer(huidigeGebruiker) {
             bewerken.addEventListener('click', () => {
                 bewerktAccount = account;
                 naam.value = account.naam;
+                rol.value = account.role;
+                rolVak.classList.add('hidden');
                 wachtwoord.value = '';
                 wachtwoord.required = false;
                 document.getElementById('accountFormTitel').textContent = 'Account bewerken';
@@ -119,9 +125,11 @@ function initialiseerAccountbeheer(huidigeGebruiker) {
         const account = bewerktAccount;
         const nieuweNaam = naam.value.trim();
         const nieuwWachtwoord = wachtwoord.value;
+        const gegevens = { naam: nieuweNaam, wachtwoord: nieuwWachtwoord };
+        if (!account) gegevens.role = rol.value;
         try {
             await wijziging(account ? `/api/users/${account.id}` : '/api/users',
-                account ? 'PUT' : 'POST', { naam: nieuweNaam, wachtwoord: nieuwWachtwoord });
+                account ? 'PUT' : 'POST', gegevens);
             if (account?.id === huidigeGebruiker.id && (nieuweNaam !== huidigeGebruiker.naam || nieuwWachtwoord)) {
                 window.alert('Je account is gewijzigd. Log opnieuw in met je nieuwe gegevens.');
                 window.location.assign('/');
@@ -130,7 +138,7 @@ function initialiseerAccountbeheer(huidigeGebruiker) {
             resetFormulier();
             try {
                 await laadAccounts();
-                melding(account ? 'Account aangepast.' : 'Medewerker aangemaakt.');
+                melding(account ? 'Account aangepast.' : 'Gebruiker aangemaakt.');
             } catch (error) {
                 melding(`Account opgeslagen, maar de lijst vernieuwen is niet gelukt: ${error.message}`, true);
                 console.error(error);

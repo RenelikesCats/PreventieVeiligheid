@@ -33,7 +33,7 @@ public class UserService {
         controleerNaam(naam, null);
         User user = new User();
         user.setNaam(naam);
-        user.setRole(Role.MEDEWERKER);
+        user.setRole(request.role() == null ? Role.MEDEWERKER : request.role());
         user.setPasswordHash(encoder.encode(request.wachtwoord()));
         return account(bewaar(user));
     }
@@ -103,5 +103,5 @@ public class UserService {
     }
 
     public record Account(Long id, String naam, Role role) {}
-    public record AccountRequest(String naam, String wachtwoord) {}
+    public record AccountRequest(String naam, String wachtwoord, Role role) {}
 }
