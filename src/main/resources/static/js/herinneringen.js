@@ -28,6 +28,13 @@ function initialiseerHerinneringen() {
             optie.textContent = item.naam;
             onderdeel.appendChild(optie);
         }
+        if (!bewerken) {
+            const binnenkort = document.createElement('option');
+            binnenkort.value = '';
+            binnenkort.textContent = 'Temperatuur koelkast/diepvries (binnenkort beschikbaar)';
+            binnenkort.disabled = true;
+            onderdeel.appendChild(binnenkort);
+        }
         onderdeel.value = id;
         veld('instellingenTitel').textContent = bewerken ? 'Herinnering bewerken' : 'Herinnering toevoegen';
         opslaan.textContent = bewerken ? 'Wijzigingen opslaan' : 'Herinnering toevoegen';

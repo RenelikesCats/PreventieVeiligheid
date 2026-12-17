@@ -19,6 +19,12 @@ function werkSchoolKeuzeBij() {
     } else {
         onderdelen.classList.add('hidden');
     }
+    const koelkastDiepvries = document.getElementById('koelkastDiepvriesOnderdeel');
+    if (school === 'KA') {
+        koelkastDiepvries.classList.remove('hidden');
+    } else {
+        koelkastDiepvries.classList.add('hidden');
+    }
 }
 
 function toonDashboard(gebruiker) {
