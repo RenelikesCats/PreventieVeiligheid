@@ -1,5 +1,7 @@
 # Preventie en veiligheid
 
+>**Dit project is nog in ontwikkeling.**
+> 
 Webapplicatie voor het registreren en beheren van preventie- en
 veiligheidsgegevens op scholen.
 
@@ -49,8 +51,7 @@ Configureer e-mail alleen als je herinneringen en meldingen wilt versturen.
 Bij een nieuwe, lege database wordt alleen het account `beheerder` aangemaakt.
 Een beheerder kan medewerkers daarna aanmaken via accountbeheer. De
 variabele `APP_BOOTSTRAP_MANAGER_PASSWORD` wijzigt geen bestaand wachtwoord.
-Gebruik eigen waarden en zet echte wachtwoorden nooit in de broncode of in Git.
-Zie ook `database/useraccounts.md`.
+
 
 Zonder mailconfiguratie kan de applicatie wel starten, maar worden er geen
 e-mails verstuurd. Authenticatie en STARTTLS staan standaard ingeschakeld in
