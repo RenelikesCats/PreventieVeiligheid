@@ -14,7 +14,7 @@ veiligheidsgegevens op scholen.
 
 ## Functionaliteiten
 
-- Doucheregistraties per school, met beheer, historiek en CSV-export.
+- Een registratie onderdeel (bijv. Doucheregistratie) per school, met beheer, historiek en CSV-export.
 - Beheer van medewerkers- en beheerdersaccounts met rolgebaseerde toegang.
 - Instelbare e-mailherinneringen en meldingen voor registraties.
 - Dashboard met toegang tot registraties en beheerfuncties.
